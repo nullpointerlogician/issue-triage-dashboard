@@ -2,7 +2,7 @@ import { defineConfig } from 'vite';
 
 export default defineConfig({
   root: '.',
-  base: '/issue-triage-dashboard/',
+  base: './',
   publicDir: 'public',
   build: {
     outDir: 'dist',
