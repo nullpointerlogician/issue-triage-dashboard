@@ -1,1 +1,0 @@
-async function a(t){if(n[t])return n[t];try{const e=await fetch(`pr_details/${t}.json`);if(!e.ok)return console.warn(`Failed to load PR #${t}: ${e.statusText}`),null;const o=await e.json();return n[t]=o,o}catch(e){return console.error("Failed to fetch PR details:",e),null}}const n={};export{a as fetchPrDetails};
