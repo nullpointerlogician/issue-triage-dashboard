@@ -33,7 +33,34 @@ Format per entry:
 
 ---
 
-## 2026-12-01 — Fix modal Promise.all join + issue URL link bugs (done)
+## 2026-12-01 — Responsive design for mobile and small screens (done)
+
+**Decision:** Add responsive CSS breakpoints so the dashboard and popup modal work on mobile devices and small screens.
+
+**Inputs:** `src/styles.css` (responsive media queries), `npm run build`, `npm run test`.
+
+**Outputs:**
+- `src/styles.css` — added `@media (max-width: 768px)` and `@media (max-width: 480px)` breakpoints covering:
+  - Toolbar stacks vertically; chips full-width with space-between layout
+  - Select/search inputs span full width on mobile
+  - Export button spans full width
+  - Grid cards become single column with reduced padding
+  - List view stacks all sections vertically
+  - Modal becomes full-width with scrollable content (max-height: 95vh, overflow-y: auto)
+  - Reduced font sizes (0.7–0.95rem) and padding for small screens
+- Commit `36f735e` on `main`, pushed to `origin/main`
+
+**Reasoning:** The dashboard was designed for desktop only — toolbar overflowed on narrow screens, cards had multi-column grids that broke on mobile, and the modal had a fixed max-width that didn't fit small viewports. Added two breakpoints (768px tablet, 480px phone) so the dashboard is usable on any device.
+
+**Verification:** `npm run test` — 60/60 pass; `npm run build` — succeeds; CSS asset 11.45 kB.
+
+**Deployment status:** Pushed to `origin/main`; GitHub Actions CI/CD pipeline will rebuild and redeploy.
+
+**Status:** done
+
+**Distill:** no
+
+---
 
 **Decision:** Fix two runtime bugs in `src/main.ts`:
 
