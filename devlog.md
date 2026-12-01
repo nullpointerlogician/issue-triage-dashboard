@@ -33,7 +33,31 @@ Format per entry:
 
 ---
 
-## 2026-12-01 — Refine: reduce color to strategic placements only (done)
+## 2026-12-01 — Coordinated tag colors + PR score gradient (done)
+
+**Decision:** Add color back at two specific, meaningful locations only — keeping card backgrounds white and avoiding visual noise:
+
+1. **Tags/labels color coordinated by prefix** — type/*, comp/*, area/*, platform/*, provider/*, P2/P3/P4 each get a distinct color family for scannable categorization
+2. **PR sub-card compliance badges colored by score gradient** — red (0) → yellow (50) → green (100) on both collapsed PR card badge and expanded ranking badge
+
+**Inputs:** `src/components/PRCard.ts` (progressColor + compliance badge styling), `src/styles.css` (label prefix colors), `npm run build`, `npm run test`.
+
+**Outputs:**
+- `src/components/PRCard.ts` — added `progressColor()` function; compliance badge on collapsed PR card uses `background:progressColor(score);color:white`; expanded ranking-badge uses same gradient
+- `src/styles.css` — added ~25 label color rules by prefix category (type/*, comp/*, area/*, platform/*, provider/*, P2/P3/P4)
+- Commit `e200fa7` on `main`, pushed to `origin/main`
+
+**Reasoning:** Color is most useful when it communicates category (tags) or progress level (scores). Tags grouped by prefix help contributors quickly find issues in their domain. PR compliance gradient helps spot which PRs are closest to being merged at a glance. Card backgrounds remain white to avoid noise.
+
+**Verification:** `npm run test` — 60/60 pass; `npm run build` — succeeds; CSS asset 11.18 kB.
+
+**Deployment status:** Pushed to `origin/main`; GitHub Actions CI/CD pipeline will rebuild and redeploy.
+
+**Status:** done
+
+**Distill:** no
+
+---
 
 **Decision:** Scale back color usage — cards stay white/blank, remove gradient backgrounds from score badges, revert per-label coloring to subtle gray. Keep color only at meaningful strategic points.
 
