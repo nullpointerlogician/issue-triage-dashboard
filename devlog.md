@@ -33,7 +33,30 @@ Format per entry:
 
 ---
 
-## 2026-12-01 — Progress-based color gradient for scores (done)
+## 2026-12-01 — Refine: reduce color to strategic placements only (done)
+
+**Decision:** Scale back color usage — cards stay white/blank, remove gradient backgrounds from score badges, revert per-label coloring to subtle gray. Keep color only at meaningful strategic points.
+
+**Inputs:** `src/main.ts` (remove progressColor, revert badge styles), `src/components/IssueCard.ts` (revert merge-score badge), `src/components/PRCard.ts` (revert compliance badges), `src/styles.css` (remove per-label colors), `npm run build`, `npm run test`.
+
+**Outputs:**
+- `src/main.ts` — removed `progressColor` function; proximity and merge-score badges are plain text; modal pr-compliance badge is plain text
+- `src/components/IssueCard.ts` — merge-score badge is plain text; removed `progressColor`
+- `src/components/PRCard.ts` — pr-compliance and ranking-badge are plain text; removed `progressColor`
+- `src/styles.css` — removed all per-label color rules; labels revert to subtle gray; verdict-badge colors kept (meaningful)
+- Commit `8819074` on `main`, pushed to `origin/main`
+
+**Reasoning:** The red→yellow→green gradient on every score badge created too much visual noise. Color should only appear where it carries decision-relevant information: verdict badges (triage decision) and stat chips (summary counts). Score values themselves don't need color — they're already readable as numbers.
+
+**Verification:** `npm run test` — 60/60 pass; `npm run build` — succeeds; CSS asset 10.37 kB.
+
+**Deployment status:** Pushed to `origin/main`; GitHub Actions CI/CD pipeline will rebuild and redeploy.
+
+**Status:** done
+
+**Distill:** no
+
+---
 
 **Decision:** Replace discrete color classes (high/medium/low/none) with a continuous red→yellow→green HSL gradient based on score, applied consistently across all score badges.
 
