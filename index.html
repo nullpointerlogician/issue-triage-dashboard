@@ -93,7 +93,6 @@
     margin: 0 auto;
     padding: 24px;
   }
-
   header {
     background: var(--color-link);
     color: #fff;
@@ -175,7 +174,6 @@
     gap: 16px;
     margin-bottom: 24px;
   }
-
   .no-results {
     grid-column: 1 / -1;
     text-align: center;
@@ -207,12 +205,10 @@
   .card.blocked { border-left: 4px solid var(--color-error); }
   .card.filtered { border-left: 4px solid var(--color-warning); }
   .card.not-available { border-left: 4px solid var(--color-neutral); }
-
   .card:focus-within {
     outline: 3px solid var(--color-border-focus);
     outline-offset: 2px;
   }
-
   .card-header {
     display: flex;
     justify-content: space-between;
@@ -256,7 +252,6 @@
   .verdict.blocked { background: var(--color-error); }
   .verdict.filtered { background: var(--color-warning); }
   .verdict.not-available { background: var(--color-neutral); }
-
   .merge-score {
     font-size: var(--font-size-sm);
     font-weight: 700;
@@ -269,7 +264,6 @@
   .merge-score.medium { background: var(--color-warning-bg); color: var(--color-warning); }
   .merge-score.low { background: var(--color-error-bg); color: var(--color-error); }
   .merge-score.none { background: var(--color-neutral-bg); color: var(--color-neutral); }
-
   .issue-title {
     font-size: var(--font-size-lg);
     font-weight: 600;
@@ -278,7 +272,6 @@
   }
   .issue-title a { color: inherit; text-decoration: none; }
   .issue-title a:hover { text-decoration: underline; }
-
   .labels {
     display: flex;
     gap: 6px;
@@ -301,7 +294,6 @@
   .label.priority-p3 { border-color: var(--color-neutral); color: var(--color-neutral); background: var(--color-neutral-bg); }
   .label.comp-cli { border-color: var(--color-link); color: var(--color-link); background: #dfe9f9; }
   .label.comp-agent { border-color: var(--color-warning); color: var(--color-warning); background: var(--color-warning-bg); }
-
   .meta {
     font-size: var(--font-size-sm);
     color: var(--color-text-tertiary);
@@ -312,7 +304,6 @@
     flex-wrap: wrap;
     gap: 16px;
   }
-
   .proximity {
     font-size: var(--font-size-sm);
     font-weight: 700;
@@ -377,14 +368,8 @@
     background: var(--color-surface);
     border: 1px solid #eaecef;
   }
-  .issue-details .score-name {
-    font-weight: 600;
-    color: var(--color-text-primary);
-  }
-  .issue-details .score-value {
-    font-weight: 700;
-    color: var(--color-link);
-  }
+  .issue-details .score-name { font-weight: 600; color: var(--color-text-primary); }
+  .issue-details .score-value { font-weight: 700; color: var(--color-link); }
 
   /* ===== PR list ===== */
   .prs-section {
@@ -410,9 +395,9 @@
   }
   .pr-item {
     display: flex;
-    gap: 10px;
+    gap: 8px;
     align-items: center;
-    padding: 10px 12px;
+    padding: 8px 12px;
     background: var(--color-neutral-bg);
     border-radius: var(--radius-sm);
     font-size: var(--font-size-sm);
@@ -420,20 +405,8 @@
     transition: background var(--transition), border-color var(--transition);
     border: 1px solid transparent;
   }
-  .pr-item:hover {
-    background: #e9ecef;
-    border-color: var(--color-border);
-  }
-  .pr-item:focus-visible {
-    outline: 3px solid var(--color-border-focus);
-    outline-offset: 1px;
-  }
-  .pr-item.expanded {
-    background: var(--color-surface);
-    border-color: var(--color-link);
-    margin-bottom: 8px;
-    box-shadow: var(--shadow-sm);
-  }
+  .pr-item:hover { background: #e9ecef; border-color: var(--color-border); }
+  .pr-item.expanded { background: var(--color-surface); border-color: var(--color-link); margin-bottom: 8px; box-shadow: var(--shadow-sm); }
   .pr-item .chevron {
     font-size: var(--font-size-sm);
     color: var(--color-text-tertiary);
@@ -477,8 +450,6 @@
   .pr-compliance.high { background: var(--color-success-bg); color: var(--color-success); }
   .pr-compliance.medium { background: var(--color-warning-bg); color: var(--color-warning); }
   .pr-compliance.low { background: var(--color-error-bg); color: var(--color-error); }
-
-  /* PR meta badges — reviews/comments counts */
   .pr-meta-badge {
     display: inline-flex;
     align-items: center;
@@ -493,7 +464,6 @@
     margin-left: 6px;
     white-space: nowrap;
   }
-
   .pr-details {
     margin-top: 10px;
     padding: 12px;
@@ -509,6 +479,13 @@
     border-bottom: 1px solid #eaecef;
     padding-bottom: 6px;
   }
+  .pr-details .chevron {
+    font-size: var(--font-size-sm);
+    color: var(--color-text-tertiary);
+    margin-left: auto;
+    transition: transform var(--transition);
+  }
+  .pr-details .chevron.expanded { transform: rotate(180deg); }
   .pr-details .detail-row {
     display: flex;
     justify-content: space-between;
@@ -518,15 +495,8 @@
     border-bottom: 1px solid #f1f3f4;
   }
   .pr-details .detail-row:last-child { border-bottom: none; }
-  .pr-details .detail-label {
-    color: var(--color-text-secondary);
-    font-weight: 600;
-    white-space: nowrap;
-  }
-  .pr-details .detail-value {
-    color: var(--color-text-primary);
-    text-align: right;
-  }
+  .pr-details .detail-label { color: var(--color-text-secondary); font-weight: 600; white-space: nowrap; }
+  .pr-details .detail-value { color: var(--color-text-primary); text-align: right; }
   .pr-details .body-section {
     margin-top: 12px;
     border-top: 1px solid #eaecef;
@@ -566,10 +536,7 @@
   }
   .pr-details .ranking-item.pass { background: #f0fff4; border-color: #d8f5dc; }
   .pr-details .ranking-item.fail { background: #fffef0; border-color: #f3e5ab; }
-  .pr-details .ranking-name {
-    font-weight: 600;
-    color: var(--color-text-primary);
-  }
+  .pr-details .ranking-name { font-weight: 600; color: var(--color-text-primary); }
   .pr-details .ranking-badge {
     font-size: 0.68rem;
     font-weight: 700;
@@ -632,18 +599,7 @@
     overflow: auto;
     border: 1px solid #eaecef;
   }
-  .modal-actions {
-    display: flex;
-    gap: 10px;
-    margin-top: 24px;
-    justify-content: flex-end;
-  }
-
-  /* ===== Animations ===== */
-  @keyframes slideDown {
-    from { opacity: 0; transform: translateY(-4px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
+  .modal-actions { display: flex; gap: 10px; margin-top: 24px; }
 
   /* ===== Markdown rendering styles ===== */
   .issue-body {
@@ -713,6 +669,12 @@
   .issue-body a { color: var(--color-link); text-decoration: underline; }
   .issue-body strong, .issue-body b { font-weight: 600; }
   .issue-body em, .issue-body i { font-style: italic; }
+
+  /* ===== Animations ===== */
+  @keyframes slideDown {
+    from { opacity: 0; transform: translateY(-4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
 
   /* ===== Reduced motion ===== */
   @media (prefers-reduced-motion: reduce) {
@@ -807,6 +769,7 @@
   let allIssues = [];
   let linksByIssue = {};
   let triageByIssue = {};
+  let prDetailsCache = {};
 
   async function loadData() {
     try {
@@ -816,7 +779,7 @@
       allIssues = data.issues || [];
       triageByIssue = data.triage || {};
 
-      // Index links by issue
+      // Index links by issue (lightweight — no PR bodies)
       linksByIssue = {};
       (data.links || []).forEach(l => {
         if (!linksByIssue[l.issue_number]) linksByIssue[l.issue_number] = [];
@@ -831,17 +794,23 @@
     }
   }
 
-  function verdictColor(v) {
-    const c = { available: '#1a7e35', blocked: '#8b1616', filtered: '#8a6d00', 'not-available': '#6e7781', 'already-fixed': '#6e7781' };
-    return c[v] || '#6e7781';
+  async function fetchPrDetails(prNumber) {
+    if (prDetailsCache[prNumber]) return prDetailsCache[prNumber];
+    try {
+      const res = await fetch(`pr_details/${prNumber}.json`);
+      if (!res.ok) throw new Error(`Failed to load PR #${prNumber}`);
+      const detail = await res.json();
+      prDetailsCache[prNumber] = detail;
+      return detail;
+    } catch (err) {
+      console.error('Failed to fetch PR details:', err);
+      return null;
+    }
   }
 
-  function mergeScoreClass(score) {
-    if (score >= 60) return 'high';
-    if (score >= 30) return 'medium';
-    if (score > 0) return 'low';
-    return 'none';
-  }
+  function verdictColor(v) { const c = { available: '#1a7e35', blocked: '#8b1616', filtered: '#8a6d00', 'not-available': '#6e7781', 'already-fixed': '#6e7781' }; return c[v] || '#6e7781'; }
+
+  function mergeScoreClass(score) { if (score >= 60) return 'high'; if (score >= 30) return 'medium'; if (score > 0) return 'low'; return 'none'; }
 
   function proximity(issue) {
     const mp = issue.merge_proximity || { score: 0, factors: [] };
@@ -854,7 +823,7 @@
   }
 
   function slugify(s) { return s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); }
-  function escapeHtml(s) { return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]); }
+  function escapeHtml(s) { return String(s).replace(/[&<>\"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '\"': '&quot;', \"'\": '&#39;' })[c]); }
   function renderMarkdown(md) {
     if (!md) return '';
     const html = marked.parse(String(md));
@@ -868,57 +837,36 @@
     // Sort issues
     let sorted = [...allIssues];
     if (sortOrder === 'proximity') {
-      sorted.sort((a, b) => {
-        const sa = (a.merge_proximity && a.merge_proximity.score) || 0;
-        const sb = (b.merge_proximity && b.merge_proximity.score) || 0;
-        return sb - sa || a.number - b.number;
-      });
-    } else if (sortOrder === 'created') {
-      sorted.sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
-    } else if (sortOrder === 'number') {
-      sorted.sort((a, b) => a.number - b.number);
-    }
+      sorted.sort((a, b) => { const sa = (a.merge_proximity && a.merge_proximity.score) || 0; const sb = (b.merge_proximity && b.merge_proximity.score) || 0; return sb - sa || a.number - b.number; });
+    } else if (sortOrder === 'created') { sorted.sort((a, b) => new Date(a.created_at) - new Date(b.created_at)); }
+    else if (sortOrder === 'number') { sorted.sort((a, b) => a.number - b.number); }
 
     const filtered = sorted.filter(issue => {
       const haystack = (issue.title + ' ' + issue.body + ' ' + issue.labels.join(' ')).toLowerCase();
       return haystack.includes(search);
     });
 
-    // Stats
     document.getElementById('stat-total').textContent = allIssues.length;
 
     const grid = document.getElementById('grid');
     const noResults = document.getElementById('no-results');
     grid.innerHTML = '';
 
-    if (filtered.length === 0) {
-      noResults.style.display = 'block';
-      return;
-    }
+    if (filtered.length === 0) { noResults.style.display = 'block'; return; }
     noResults.style.display = 'none';
 
     filtered.forEach((issue, idx) => {
       const t = triageByIssue[issue.number];
       const verdict = t ? t.verdict : 'not-available';
       const prox = proximity(issue);
-      const prs = (linksByIssue[issue.number] || []).slice().sort((a, b) => {
-        const ca = (a.compliance && a.compliance.score) || 0;
-        const cb = (b.compliance && b.compliance.score) || 0;
-        return cb - ca || (a.pr_number || 0) - (b.pr_number || 0);
-      });
+      const prs = (linksByIssue[issue.number] || []).slice().sort((a, b) => { const ca = (a.compliance && a.compliance.score) || 0; const cb = (b.compliance && b.compliance.score) || 0; return cb - ca || (a.pr_number || 0) - (b.pr_number || 0); });
 
       // Build urgency breakdown HTML
       const urgencyItems = [];
       if (issue.state === 'open') urgencyItems.push('<span class="score-item"><span class="score-name">Open issue</span><span class="score-value">+20</span></span>');
       if (!issue.assignee) urgencyItems.push('<span class="score-item"><span class="score-name">Unassigned</span><span class="score-value">+10</span></span>');
       const updated_at = issue.updated_at;
-      if (updated_at) {
-        try {
-          const days = (new Date() - new Date(updated_at)) / (1000 * 60 * 60 * 24);
-          if (days < 7) urgencyItems.push('<span class="score-item"><span class="score-name">Recent activity</span><span class="score-value">+5</span></span>');
-          else if (days > 90) urgencyItems.push('<span class="score-item"><span class="score-name">Stale (&gt;90d)</span><span class="score-value">-5</span></span>');
-        } catch {}
-      }
+      if (updated_at) { try { const days = (new Date() - new Date(updated_at)) / (1000 * 60 * 60 * 24); if (days < 7) urgencyItems.push('<span class="score-item"><span class="score-name">Recent activity</span><span class="score-value">+5</span></span>'); else if (days > 90) urgencyItems.push('<span class="score-item"><span class="score-name">Stale (&gt;90d)</span><span class="score-value">-5</span></span>'); } catch {} }
       const comments = issue.comments || 0;
       if (comments) urgencyItems.push(`<span class="score-item"><span class="score-name">Comments</span><span class="score-value">+${Math.min(comments * 1, 5)}</span></span>`);
       const labels = issue.labels || [];
@@ -932,13 +880,11 @@
       const closed_prs = prs.filter(p => p.state === 'closed');
       if (merged_prs.length > 0) {
         const best = merged_prs[0];
-        const prScore = best.compliance && best.compliance.score || 0;
         feasibilityItems.push('<span class="score-item"><span class="score-name">Merged PR</span><span class="score-value">+50</span></span>');
       } else if (open_prs.length > 0) {
         const best = open_prs.reduce((best, p) => (p.compliance && p.compliance.score || 0) > (best.compliance && best.compliance.score || 0) ? p : best, open_prs[0]);
         const prScore = best.compliance && best.compliance.score || 0;
-        const reviews = best.reviews || [];
-        const reviewCount = Array.isArray(reviews) ? reviews.length : 0;
+        const reviewCount = best.reviews_count || 0;
         if (reviewCount > 0) {
           feasibilityItems.push(`<span class="score-item"><span class="score-name">Open PR w/ reviews</span><span class="score-value">+${40 + Math.min(Math.floor(prScore / 7), 10)}</span></span>`);
         } else {
@@ -946,15 +892,11 @@
         }
       } else if (closed_prs.length > 0) {
         const best = closed_prs.reduce((best, p) => (p.compliance && p.compliance.score || 0) > (best.compliance && best.compliance.score || 0) ? p : best, closed_prs[0]);
-        const prScore = best.compliance && best.compliance.score || 0;
         feasibilityItems.push('<span class="score-item"><span class="score-name">Closed PR</span><span class="score-value">+5</span></span>');
       } else if (prs.length > 0) {
         feasibilityItems.push('<span class="score-item"><span class="score-name">Linked PR</span><span class="score-value">+5</span></span>');
       }
       const feasibilityHtml = feasibilityItems.length ? feasibilityItems.join('') : '<span class="score-item"><span class="score-name">None</span><span class="score-value">+0</span></span>';
-
-      const urgencyScore = 0;
-      const feasibilityScore = 0;
 
       const card = document.createElement('article');
       card.className = `card ${verdict}`;
@@ -1017,46 +959,26 @@
               const additions = p.additions || 0;
               const deletions = p.deletions || 0;
               const changedFiles = p.changed_files || 0;
-              const reviewCount = p.reviews ? (Array.isArray(p.reviews) ? p.reviews.length : 0) : 0;
+              const reviewCount = p.reviews_count || 0;
               const comments = p.comments || 0;
               const state = p.state || 'unknown';
-              // Compute review state breakdown for card-level detail
-              const reviewsList = p.reviews ? (Array.isArray(p.reviews) ? p.reviews : []) : [];
-              const approvedCount = reviewsList.filter(r => typeof r === 'object' && r && String(r.state || '').toUpperCase() === 'APPROVED').length;
-              const commentedCount = reviewsList.filter(r => typeof r === 'object' && r && String(r.state || '').toUpperCase() === 'COMMENTED').length;
-              const changesReqCount = reviewsList.filter(r => typeof r === 'object' && r && String(r.state || '').toUpperCase() === 'REQUEST_CHANGES').length;
               const statePass = state === 'open' || state === 'merged';
               const diffPass = (additions + deletions) < 500;
               const reviewPass = reviewCount > 0;
-              const issueRefPass = /close|fix|resolve/i.test(p.body || '');
+              const issueRefPass = comp.factors.some(f => f.toLowerCase().includes('references-issue'));
               return `
-              <div class="pr-item" role="button" tabindex="0" aria-label="PR #${p.pr_number || p.number}: ${escapeHtml(p.pr_title || p.title)} — ${state} — compliance score ${comp.score} — ${reviewCount} review(s), ${comments} comment(s). Press Enter to expand." onclick="event.stopPropagation(); togglePrDetail(this)" data-pr='${JSON.stringify(p).replace(/'/g, '&#39;').replace(/"/g, '&quot;')}' style="cursor:pointer">
+              <div class="pr-item" role="button" tabindex="0" aria-label="PR #${p.pr_number}: ${escapeHtml(p.pr_title)} — ${state} — compliance score ${comp.score} — ${reviewCount} review(s), ${comments} comment(s). Press Enter to expand." onclick="event.stopPropagation(); togglePrDetail(this, ${p.pr_number})" data-pr-number="${p.pr_number}" style="cursor:pointer">
                 <button class="chevron" aria-expanded="false" style="background:none;border:none;font-size:var(--font-size-sm);color:var(--color-text-tertiary);cursor:pointer;padding:4px">▶</button>
-                <a href="${p.html_url}" target="_blank" class="pr-number" rel="noopener noreferrer">#${p.pr_number || p.number}</a>
-                <span class="pr-title">${escapeHtml(p.pr_title || p.title)}</span>
+                <a href="${p.pr_html_url}" target="_blank" class="pr-number" rel="noopener noreferrer">#${p.pr_number}</a>
+                <span class="pr-title">${escapeHtml(p.pr_title)}</span>
                 <span class="pr-state ${state}" aria-label="PR state: ${state}">${state}</span>
                 <span class="pr-compliance ${mergeScoreClass(comp.score)}" aria-label="Compliance score ${comp.score}">${comp.score}</span>
-                ${reviewCount > 0 ? `<span class="pr-meta-badge" aria-label="${reviewCount} reviews: ${approvedCount} approved, ${commentedCount} commented, ${changesReqCount} changes requested" title="${approvedCount}✓ ${commentedCount}● ${changesReqCount}✗">R${reviewCount}</span>` : ''}
-                ${comments > 0 ? `<span class="pr-meta-badge" aria-label="${comments} comments" title="${comments} discussion comments">C${comments}</span>` : ''}
+                ${reviewCount > 0 ? `<span class="pr-meta-badge" aria-label="${reviewCount} reviews" title="${reviewCount} review(s)">R${reviewCount}</span>` : ''}
+                ${comments > 0 ? `<span class="pr-meta-badge" aria-label="${comments} comments" title="${comments} comment(s)">C${comments}</span>` : ''}
               </div>
-              <div class="pr-details" style="display:none">
-                <h3>PR #${p.pr_number || p.number} details</h3>
-                ${p.author ? `<div class="detail-row"><span class="detail-label">Author</span><span class="detail-value">${escapeHtml(p.author)}</span></div>` : ''}
-                ${reviewCount > 0 ? `<div class="detail-row"><span class="detail-label">Reviews</span><span class="detail-value">${reviewCount} (${approvedCount}✓ approved, ${commentedCount}● commented, ${changesReqCount}✗ changes requested)</span></div>` : ''}
-                ${comments > 0 ? `<div class="detail-row"><span class="detail-label">Comments</span><span class="detail-value">${comments}</span></div>` : ''}
-                ${(additions > 0 || deletions > 0) ? `<div class="detail-row"><span class="detail-label">Additions / Deletions</span><span class="detail-value">${additions}+/${deletions}-</span></div>` : ''}
-                ${changedFiles > 0 ? `<div class="detail-row"><span class="detail-label">Changed files</span><span class="detail-value">${changedFiles}</span></div>` : ''}
-                ${p.link_type ? `<div class="detail-row"><span class="detail-label">Link type</span><span class="detail-value">${escapeHtml(p.link_type)}</span></div>` : ''}
-                <div class="detail-row"><span class="detail-label">Link to GitHub</span><span class="detail-value"><a href="${p.html_url}" target="_blank" rel="noopener noreferrer" style="color:var(--color-link)">View PR &rarr;</a></span></div>
-                ${p.body ? `<div class="body-section"><div class="body-title">Description</div><div class="issue-body">${renderMarkdown(p.body)}</div></div>` : ''}
-                <div class="ranking-section">
-                  <div class="ranking-title">Ranking breakdown</div>
-                  <div class="ranking-item ${statePass ? 'pass' : 'fail'}"><span class="ranking-name">Open state</span><span class="ranking-badge ${statePass ? 'pass' : 'fail'}" aria-label="${statePass ? 'Pass' : 'Fail'}">${statePass ? 'PASS' : 'FAIL'}</span><span class="ranking-value">${state}</span></div>
-                  <div class="ranking-item ${issueRefPass ? 'pass' : 'fail'}"><span class="ranking-name">References issue</span><span class="ranking-badge ${issueRefPass ? 'pass' : 'fail'}" aria-label="${issueRefPass ? 'Pass' : 'Fail'}">${issueRefPass ? 'PASS' : 'FAIL'}</span><span class="ranking-value">${issueRefPass ? 'Yes' : 'No'}</span></div>
-                  <div class="ranking-item ${reviewPass ? 'pass' : 'fail'}"><span class="ranking-name">Has reviews</span><span class="ranking-badge ${reviewPass ? 'pass' : 'fail'}" aria-label="${reviewPass ? 'Pass' : 'Fail'}">${reviewPass ? 'PASS' : 'FAIL'}</span><span class="ranking-value">${reviewCount}</span></div>
-                  <div class="ranking-item ${diffPass ? 'pass' : 'fail'}"><span class="ranking-name">Diff size &lt;500 lines</span><span class="ranking-badge ${diffPass ? 'pass' : 'fail'}" aria-label="${diffPass ? 'Pass' : 'Fail'}">${diffPass ? 'PASS' : 'FAIL'}</span><span class="ranking-value">${additions + deletions} lines</span></div>
-                  <div class="ranking-item"><span class="ranking-name">Compliance score</span><span class="ranking-badge" style="background:#eaecef;color:#24292e">${comp.score}</span><span class="ranking-value">${comp.factors.join(', ') || '—'}</span></div>
-                </div>
+              <div class="pr-details" id="pr-details-${p.pr_number}" style="display:none">
+                <div class="pr-details-loading" style="padding:10px;color:var(--color-text-tertiary);font-size:var(--font-size-sm)">Loading PR details…</div>
+                <div class="pr-details-content" style="display:none"></div>
               </div>
             `;
             }).join('') || '<span style="font-size:var(--font-size-sm);color:var(--color-text-tertiary)">None</span>'}
@@ -1064,22 +986,13 @@
         </div>
       `;
 
-      card.onclick = (e) => {
-        if (e.target.tagName === 'A' || e.target.tagName === 'BUTTON') return;
-        openModal(issue, prs, t, prox);
-      };
-      card.onkeydown = (e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          openModal(issue, prs, t, prox);
-        }
-      };
-
+      card.onclick = (e) => { if (e.target.tagName === 'A' || e.target.tagName === 'BUTTON') return; openModal(issue, prs, t, prox); };
+      card.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openModal(issue, prs, t, prox); } };
       grid.appendChild(card);
     });
   }
 
-  function toggleIssueDetail(el) {
+  async function toggleIssueDetail(el) {
     const details = el.nextElementSibling;
     if (!details || !details.classList.contains('issue-details-body')) return;
     const isExpanded = details.style.display === 'block';
@@ -1089,17 +1002,77 @@
     el.setAttribute('aria-expanded', !isExpanded);
   }
 
-  function togglePrDetail(el) {
+  async function togglePrDetail(el, prNumber) {
     const details = el.nextElementSibling;
     if (!details || !details.classList.contains('pr-details')) return;
     const isExpanded = details.style.display === 'block';
-    details.style.display = isExpanded ? 'none' : 'block';
+    if (isExpanded) {
+      details.style.display = 'none';
+      const chevron = el.querySelector('.chevron');
+      if (chevron) chevron.textContent = '▶';
+      el.setAttribute('aria-expanded', 'false');
+      return;
+    }
+    // Expand — load PR details lazily
+    const loadingEl = details.querySelector('.pr-details-loading');
+    const contentEl = details.querySelector('.pr-details-content');
+    if (loadingEl) loadingEl.style.display = 'block';
+    if (contentEl) contentEl.style.display = 'none';
+
+    const prDetail = await fetchPrDetails(prNumber);
+    if (loadingEl) loadingEl.style.display = 'none';
+
+    let comp = { score: 0, factors: [] };
+    let additions = 0;
+    let deletions = 0;
+    let changedFiles = 0;
+    let reviewCount = 0;
+    let comments = 0;
+    let state = 'unknown';
+    let approvedCount = 0;
+    let commentedCount = 0;
+    let changesReqCount = 0;
+
+    if (prDetail) {
+      comp = prDetail.compliance || { score: 0, factors: [] };
+      additions = prDetail.additions || 0;
+      deletions = prDetail.deletions || 0;
+      changedFiles = prDetail.changed_files || 0;
+      reviewCount = prDetail.reviews ? (Array.isArray(prDetail.reviews) ? prDetail.reviews.length : 0) : 0;
+      comments = prDetail.comments || 0;
+      state = prDetail.state || 'unknown';
+      const reviewsList = prDetail.reviews ? (Array.isArray(prDetail.reviews) ? prDetail.reviews : []) : [];
+      approvedCount = reviewsList.filter(r => typeof r === 'object' && r && String(r.state || '').toUpperCase() === 'APPROVED').length;
+      commentedCount = reviewsList.filter(r => typeof r === 'object' && r && String(r.state || '').toUpperCase() === 'COMMENTED').length;
+      changesReqCount = reviewsList.filter(r => typeof r === 'object' && r && String(r.state || '').toUpperCase() === 'REQUEST_CHANGES').length;
+
+      contentEl.innerHTML = `
+        <h3>PR #${prDetail.number} details</h3>
+        <div class="detail-row"><span class="detail-label">Author</span><span class="detail-value">${escapeHtml(prDetail.author)}</span></div>
+        ${reviewCount > 0 ? `<div class="detail-row"><span class="detail-label">Reviews</span><span class="detail-value">${reviewCount} (${approvedCount}✓ approved, ${commentedCount}● commented, ${changesReqCount}✗ changes requested)</span></div>` : ''}
+        ${comments > 0 ? `<div class="detail-row"><span class="detail-label">Comments</span><span class="detail-value">${comments}</span></div>` : ''}
+        ${(additions > 0 || deletions > 0) ? `<div class="detail-row"><span class="detail-label">Additions / Deletions</span><span class="detail-value">${additions}+/${deletions}-</span></div>` : ''}
+        ${changedFiles > 0 ? `<div class="detail-row"><span class="detail-label">Changed files</span><span class="detail-value">${changedFiles}</span></div>` : ''}
+        <div class="detail-row"><span class="detail-label">Link to GitHub</span><span class="detail-value"><a href="${prDetail.html_url}" target="_blank" rel="noopener noreferrer" style="color:var(--color-link)">View PR &rarr;</a></span></div>
+        ${prDetail.body ? `<div class="body-section"><div class="body-title">Description</div><div class="issue-body">${renderMarkdown(prDetail.body)}</div></div>` : ''}
+        <div class="ranking-section">
+          <div class="ranking-title">Ranking breakdown</div>
+          <div class="ranking-item"><span class="ranking-name">Compliance score</span><span class="ranking-badge" style="background:#eaecef;color:#24292e">${comp.score}</span><span class="ranking-value">${comp.factors.join(', ') || '—'}</span></div>
+        </div>
+      `;
+      contentEl.style.display = 'block';
+    } else {
+      contentEl.innerHTML = '<div style="color:var(--color-text-tertiary);font-size:var(--font-size-sm)">Unable to load PR details.</div>';
+      contentEl.style.display = 'block';
+    }
+
+    details.style.display = 'block';
     const chevron = el.querySelector('.chevron');
-    if (chevron) chevron.textContent = isExpanded ? '▶' : '▼';
-    el.setAttribute('aria-expanded', !isExpanded);
+    if (chevron) chevron.textContent = '▼';
+    el.setAttribute('aria-expanded', 'true');
   }
 
-  function openModal(issue, prs, t, prox) {
+  async function openModal(issue, prs, t, prox) {
     const body = document.getElementById('modal-body');
     const modal = document.getElementById('modal');
     const title = document.getElementById('modal-title');
@@ -1118,20 +1091,22 @@
       <div class="issue-body">${renderMarkdown(issue.body) || '_No body_'}</div>
       <div style="margin-top:20px"><strong>Linked PRs (${prs.length}):</strong></div>
       <div style="margin-bottom:16px">
-        ${prs.map(p => {
+        ${await Promise.all(prs.map(async (p) => {
           const comp = p.compliance || { score: 0, factors: [] };
+          // Lazy-load PR details for full body
+          const prDetail = await fetchPrDetails(p.pr_number);
           return `
           <div style="padding:12px;border:1px solid var(--color-border);border-radius:var(--radius-sm);margin-bottom:12px;background:var(--color-neutral-bg)">
             <div style="font-weight:600;display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
-              <a href="${p.html_url}" target="_blank" rel="noopener noreferrer" style="color:var(--color-link)">#${p.pr_number || p.number}</a>: ${escapeHtml(p.pr_title || p.title)}
+              <a href="${p.pr_html_url}" target="_blank" rel="noopener noreferrer" style="color:var(--color-link)">#${p.pr_number}</a>: ${escapeHtml(p.pr_title)}
               <span class="pr-compliance ${mergeScoreClass(comp.score)}" aria-label="Compliance score ${comp.score}">${comp.score}</span>
             </div>
             <div style="font-size:var(--font-size-sm);color:var(--color-text-secondary)">State: ${p.state} &bull; ${p.additions || 0}+/${p.deletions || 0}- &bull; ${p.changed_files || 0} files &bull; ${p.comments || 0} comments</div>
             ${comp.factors.length ? `<div style="font-size:0.7rem;color:var(--color-text-tertiary);margin-top:6px">${comp.factors.join(', ')}</div>` : ''}
-            ${p.body ? `<div style="font-size:var(--font-size-sm);color:var(--color-text-primary);margin-top:8px">${renderMarkdown(p.body).slice(0, 500)}${renderMarkdown(p.body).length > 500 ? '…' : ''}</div>` : ''}
+            ${prDetail && prDetail.body ? `<div style="font-size:var(--font-size-sm);color:var(--color-text-primary);margin-top:8px">${renderMarkdown(prDetail.body).slice(0, 500)}${renderMarkdown(prDetail.body).length > 500 ? '…' : ''}</div>` : ''}
           </div>
           `;
-        }).join('') || '<em>None</em>'}
+        })).join('') || '<em>None</em>'}
       </div>
       ${t && t.prerequisites.length ? `<div><strong>Prerequisites:</strong> <ul>${t.prerequisites.map(p => `<li>${escapeHtml(p)}</li>`).join('')}</ul></div>` : ''}
     `;
@@ -1139,10 +1114,7 @@
     setTimeout(() => title.focus(), 100);
   }
 
-  function closeModal() {
-    document.getElementById('modal').classList.remove('open');
-  }
-
+  function closeModal() { document.getElementById('modal').classList.remove('open'); }
   document.getElementById('search').addEventListener('input', render);
   document.getElementById('sort-order').addEventListener('change', render);
   window.addEventListener('click', (e) => { if (e.target === document.getElementById('modal')) closeModal(); });
