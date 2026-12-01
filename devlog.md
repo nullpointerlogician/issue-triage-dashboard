@@ -33,7 +33,27 @@ Format per entry:
 
 ---
 
-## 2026-12-01 — Compliance score now shows in expanded PR detail (done)
+## 2026-12-01 — Compliance factors broken out on separate lines (done)
+
+**Decision:** Fix expanded PR detail modal ranking breakdown — each compliance factor now renders on its own detail-row line instead of one comma-separated line.
+
+**Inputs:** `src/components/PRCard.ts` (ranking section template), `npm run build`, `npm run test`.
+
+**Outputs:**
+- `src/components/PRCard.ts:124` — compliance badge shows score; each factor in `comp.factors` renders as its own `<div class="detail-row">` with label + "+" value
+- Commit `4338e43` on `main`, pushed to `origin/main`
+
+**Reasoning:** Previously all factors were joined into one comma-separated string ("open, references-issue, 1 review(s), 2 comment(s), small diff") on a single line, making it hard to read. Now each factor is its own row for scannability.
+
+**Verification:** `npm run test` — 60/60 pass; `npm run build` — succeeds.
+
+**Deployment status:** Pushed to `origin/main`; GitHub Actions CI/CD pipeline will rebuild and redeploy.
+
+**Status:** done
+
+**Distill:** no
+
+---
 
 **Decision:** Pass `comp` (compliance score/factors from IssuePRLink) through to `togglePRDetail()` so the expanded PR detail modal shows the actual compliance score in the ranking breakdown badge instead of "—".
 
