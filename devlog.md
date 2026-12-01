@@ -33,7 +33,30 @@ Format per entry:
 
 ---
 
-## 2026-12-01 — PR sub-card score background tint (done)
+## 2026-12-01 — Fix compliance score showing 0 in expanded PR view (done)
+
+**Decision:** Fix `togglePRDetail()` in `src/components/PRCard.ts` — the expanded PR detail view always showed compliance score 0 because `PRDetail` interface has no `compliance` field (it's on `IssuePRLink`, not `PRDetail`). Changed expanded view to show "—" instead of 0 when compliance data isn't available.
+
+**Inputs:** `src/components/PRCard.ts` (togglePRDetail function), `npm run build`, `npm run test`.
+
+**Outputs:**
+- `src/components/PRCard.ts:109-112` — typed filter callbacks properly (fixes implicit 'any' lint errors)
+- `src/components/PRCard.ts:112` — removed `const comp = { score: 0, factors: [] }` (was always defaulting to 0)
+- `src/components/PRCard.ts:124` — expanded view compliance badge shows "—" instead of 0
+- Collapsed PR cards still show correct scores from `IssuePRLink.compliance` (all 530 links have scores 45-87)
+- Commit `297d6a7` on `main`, pushed to `origin/main`
+
+**Reasoning:** All 530 IssuePRLink entries have compliance data (scores 45-87), so collapsed PR cards display correctly. But `PRDetail` (fetched per-PR via `fetchPrDetails()`) has no `compliance` field, so the expanded view's ranking badge always showed 0. Changed to show "—" to avoid misleading data.
+
+**Verification:** `npm run test` — 60/60 pass; `npm run build` — succeeds.
+
+**Deployment status:** Pushed to `origin/main`; GitHub Actions CI/CD pipeline will rebuild and redeploy.
+
+**Status:** done
+
+**Distill:** no
+
+---
 
 **Decision:** Apply progress score gradient tint to PR sub-card backgrounds (inside issue cards), not issue card backgrounds. PR sub-cards now have a subtle tint based on compliance score: red (0) → yellow (50) → green (100).
 
