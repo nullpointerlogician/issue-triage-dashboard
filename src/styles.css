@@ -577,7 +577,7 @@ body {
   gap: 10px;
   align-items: center;
 }
-.view-list .chevron {
+.view-list .card-header .chevron {
   order: 3;
   margin-left: auto;
 }
@@ -613,6 +613,10 @@ body {
   margin-top: 8px;
   border-top: 1px solid var(--color-border);
   padding-top: 12px;
+}
+.view-list .pr-item {
+  width: 100%;
+  box-sizing: border-box;
 }
 
 /* ===== Responsive Design ===== */
@@ -747,11 +751,6 @@ body {
   .view-list .prs-section {
     width: 100%;
     padding-top: 10px;
-  }
-
-  /* PR cards inside list — full width */
-  .view-list .pr-item {
-    width: 100%;
   }
 
   /* Modal — full width on mobile */

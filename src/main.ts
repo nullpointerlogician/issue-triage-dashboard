@@ -59,6 +59,15 @@ function mergeScoreClass(score: number): string {
   return 'none';
 }
 
+function progressHue(score: number): number {
+  // Interpolate from red (hue 0) through yellow (hue 60) to green (hue 120)
+  return Math.round(120 * (score / 100));
+}
+
+function progressColor(score: number): string {
+  return `hsl(${progressHue(score)}, 70%, 45%)`;
+}
+
 function proximity(issue: Issue): { score: number; text: string; factors: string[] } {
   const mp = issue.merge_proximity || { score: 0, factors: [] };
   const t = triageByIssue.get(issue.number);
@@ -223,6 +232,7 @@ function render(): void {
     card.setAttribute('aria-labelledby', `issue-title-${issue.number}`);
     card.tabIndex = 0;
     card.role = 'button';
+    card.style.backgroundColor = `hsla(${progressHue(prox.score)}, 35%, 96%)`;
     card.setAttribute(
       'aria-label',
       `Issue #${issue.number}: ${escapeHtml(issue.title)} — ${verdict} — score ${prox.score}. Press Enter to view details.`
