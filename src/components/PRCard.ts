@@ -62,7 +62,8 @@ export function createPRCard(pr: IssuePRLink, onExpand: (prDetail: PRDetail | nu
   card.appendChild(details);
 
   card.addEventListener('click', (e) => {
-    if (e.target.tagName === 'A' || e.target.tagName === 'BUTTON') return;
+    e.stopPropagation();
+    if (e.target.tagName === 'A') return;
     togglePRDetail(card, details, pr.pr_number, onExpand);
   });
 
