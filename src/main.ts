@@ -173,15 +173,20 @@ function render(): void {
           <span>Linked PRs (${prs.length})</span>
           <span style="font-weight:400;font-size:var(--font-size-sm)">Ranked by compliance score</span>
         </div>
-        <div class="pr-list">
-          ${prs.map(p => createPRCard(p, prDetail => openPRDetail(prDetail, issue))).join('')}
-        </div>
+        <div class="pr-list"></div>
       </div>
     `;
 
     card.onclick = (e) => { if (e.target.tagName === 'A' || e.target.tagName === 'BUTTON') return; openModal(issue, prs, t, prox); };
     card.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openModal(issue, prs, t, prox); } };
     grid.appendChild(card);
+
+    const prList = card.querySelector('.pr-list');
+    if (prList) {
+      prs.forEach(p => {
+        prList.appendChild(createPRCard(p, () => {}));
+      });
+    }
   });
 }
 
