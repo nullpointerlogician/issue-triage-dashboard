@@ -296,7 +296,7 @@ function render(): void {
     const prList = card.querySelector('.pr-list');
     if (prList) {
       prs.forEach(p => {
-        prList.appendChild(createPRCard(p, () => {}));
+        prList.appendChild(createPRCard(p));
       });
     }
   });
