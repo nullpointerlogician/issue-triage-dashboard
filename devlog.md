@@ -33,7 +33,27 @@ Format per entry:
 
 ---
 
-## 2026-12-01 — Fix compliance score ReferenceError in PR detail toggle (done)
+## 2026-12-01 — Fix PR dropdown content breaking out of card (done)
+
+**Decision:** Add missing CSS for `.pr-details`, `.pr-item`, `.detail-value`, `.issue-body`, and `.pr-details-content` — expanded PR content was breaking out of card boundaries because these classes had no styling.
+
+**Inputs:** `src/styles.css` (added ~40 lines of CSS), `npm run build`, `npm run test`.
+
+**Outputs:**
+- `src/styles.css` — added `.pr-details` (max-width, overflow, padding, border-top, background), `.pr-item` (border, padding, hover), `.detail-value`/`issue-body`/`pr-details-content` (overflow-wrap: break-word, max-width: 100%, white-space: pre-wrap)
+- Commit `eee1052` on `main`, pushed to `origin/main`
+
+**Reasoning:** The expanded PR detail panel (`.pr-details`) had zero CSS — no padding, border, background, or overflow constraint — so its content spilled outside the parent card. PR cards (`.pr-item`) were also unstyled. Added containment styles so expanded content stays within the card and long URLs/text wrap instead of overflowing.
+
+**Verification:** `npm run test` — 60/60 pass; `npm run build` — succeeds; CSS asset generated (6.94 kB).
+
+**Deployment status:** Pushed to `origin/main`; GitHub Actions CI/CD pipeline will rebuild and redeploy.
+
+**Status:** done
+
+**Distill:** no
+
+---
 
 **Decision:** Fix `togglePrDetail()` in `src/components/PRCard.ts` — it referenced `${comp.score}` and `${comp.factors}` in the PR detail template literal but `comp` was never declared, causing `ReferenceError: comp is not defined` when expanding a PR card.
 
