@@ -33,6 +33,31 @@ Format per entry:
 
 ---
 
+## 2026-12-01 — Fix [object HTMLDivElement] in PR cards (done)
+
+**Decision:** Change `main.ts` render() to append `createPRCard()` DOM elements to the `.pr-list` container instead of interpolating them into a template literal string. `createPRCard()` returns an `HTMLElement`, and template literal interpolation coerces objects to `[object HTMLDivElement]` text.
+
+**Inputs:** `src/main.ts` (changed PR list rendering), `npm run build` (Vite v6.4.6), `npm run test` (vitest).
+
+**Outputs:**
+- `src/main.ts:176` — `<div class="pr-list"></div>` (empty, populated via DOM)
+- `src/main.ts:184-187` — appends `createPRCard()` elements to `.pr-list` after `grid.appendChild(card)`
+- Removed undefined `openPRDetail` callback (never invoked by `togglePRDetail`), replaced with `() => {}`
+- Added null guard for `card.querySelector('.pr-list')`
+- Commit `c8183e7` on `main`, pushed to `origin/main`
+
+**Reasoning:** The CSS fix made the dashboard visually structured, but PR cards showed as `[object HTMLDivElement]` text because `createPRCard()` returns a DOM element, not an HTML string. Appending elements directly to the `.pr-list` container preserves all click/keydown event listeners attached inside `createPRCard()` for expanding PR details.
+
+**Verification:** `npm run test` — 60/60 pass; `npm run build` — succeeds; no new typecheck errors introduced.
+
+**Deployment status:** Pushed to `origin/main`; GitHub Actions CI/CD pipeline will rebuild and redeploy. Check Actions tab at `https://github.com/nullpointerlogician/issue-triage-dashboard/actions`.
+
+**Status:** done
+
+**Distill:** no
+
+---
+
 ## 2026-12-01 — Add missing CSS stylesheet; deployment pending (in-progress)
 
 **Decision:** Create `src/styles.css` and import it in `src/main.ts` so Vite bundles and injects a `<link rel=stylesheet>` into the built `index.html`. The dashboard had zero CSS — all class-based styling (`.card`, `.container`, `.toolbar`, `.stat-chip`, `.modal`, `.verdict-badge`, `.merge-score`, `.proximity`, `.label`, etc.) and CSS variables (`--color-border`, `--color-link`, `--font-size-sm`, `--radius-sm`) were undefined, leaving the page as unstyled plain text/links.
