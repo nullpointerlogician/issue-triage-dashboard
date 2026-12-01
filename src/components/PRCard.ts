@@ -108,6 +108,7 @@ async function togglePRDetail(card: HTMLElement, details: HTMLElement, prNumber:
     const approvedCount = reviewsList.filter(r => r.author && r.author.login && String(r.state || '').toUpperCase() === 'APPROVED').length;
     const commentedCount = reviewsList.filter(r => r.author && r.author.login && String(r.state || '').toUpperCase() === 'COMMENTED').length;
     const changesReqCount = reviewsList.filter(r => r.author && r.author.login && String(r.state || '').toUpperCase() === 'REQUEST_CHANGES').length;
+    const comp: { score: number; factors: string[] } = { score: 0, factors: [] };
 
     contentEl.innerHTML = `
       <h3>PR #${prDetail.number} details</h3>
