@@ -33,7 +33,27 @@ Format per entry:
 
 ---
 
-## 2026-12-01 — Fix PR cards not expanding (done)
+## 2026-12-01 — Fix compliance score ReferenceError in PR detail toggle (done)
+
+**Decision:** Fix `togglePrDetail()` in `src/components/PRCard.ts` — it referenced `${comp.score}` and `${comp.factors}` in the PR detail template literal but `comp` was never declared, causing `ReferenceError: comp is not defined` when expanding a PR card.
+
+**Inputs:** `src/components/PRCard.ts` (togglePrDetail function), `npm run build`, `npm run test`.
+
+**Outputs:**
+- `src/components/PRCard.ts:111` — added `const comp: { score: number; factors: string[] } = { score: 0, factors: [] };`
+- Commit `c491b26` on `main`, pushed to `origin/main`
+
+**Reasoning:** `PRDetail` interface (in types.ts) has no `compliance` field — that's on `IssuePRLink`. Since `togglePrDetail` only receives a PR number and fetches `PRDetail`, compliance data isn't available. Defaulted to `{ score: 0, factors: [] }` so the compliance badge shows `0` with empty factors instead of crashing.
+
+**Verification:** `npm run test` — 60/60 pass; `npm run build` — succeeds; no LSP errors.
+
+**Deployment status:** Pushed to `origin/main`; GitHub Actions CI/CD pipeline will rebuild and redeploy.
+
+**Status:** done
+
+**Distill:** no
+
+---
 
 **Decision:** Fix `createPRCard()` click listener in `src/components/PRCard.ts` — it returned early on `BUTTON` tag, but the chevron IS a button, so clicking it did nothing. Also no `stopPropagation()`, so clicks bubbled up to the issue card's `onclick` which opened the modal instead of toggling the PR detail.
 
