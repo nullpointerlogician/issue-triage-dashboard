@@ -33,7 +33,32 @@ Format per entry:
 
 ---
 
-## 2026-12-01 — Improve dashboard: clickable chips, CSV export, list view, working filter (done)
+## 2026-12-01 — Fix modal Promise.all join + issue URL link bugs (done)
+
+**Decision:** Fix two runtime bugs in `src/main.ts`:
+
+1. `Promise.all(...).join()` operator precedence — `await` binds looser than `.join()`, so `.join()` was called on the unresolved Promise object, throwing `TypeError: Promise.all(...).join is not a function` when opening the issue detail modal. Fixed to `(await Promise.all(...)).join('')`.
+
+2. Issue title links pointing to dashboard instead of GitHub — `issue.html_url` is empty in the data; `url` contains the actual GitHub link. Changed all 4 occurrences (card number link, issue title link, modal "View on GitHub" link, CSV export) from `issue.html_url` to `issue.url`.
+
+**Inputs:** `src/main.ts` (openModal Promise.all, card template, modal template, CSV export), `npm run build`, `npm run test`.
+
+**Outputs:**
+- `src/main.ts:426` — `(await Promise.all(prs.map(async (p) => {...}))).join('')`
+- `src/main.ts` — 4 occurrences of `issue.html_url` → `issue.url`
+- Commit `d9cb0fb` on `main`, pushed to `origin/main`
+
+**Reasoning:** The modal was completely broken (crash on open) and issue links were useless (pointed to the dashboard itself). Both are critical for a usable triage dashboard.
+
+**Verification:** `npm run test` — 60/60 pass; `npm run build` — succeeds; no LSP errors.
+
+**Deployment status:** Pushed to `origin/main`; GitHub Actions CI/CD pipeline will rebuild and redeploy.
+
+**Status:** done
+
+**Distill:** no
+
+---
 
 **Decision:** Enhance the dashboard UX: make stat chips clickable filters, fix the non-functional verdict filter dropdown, add CSV export, and add grid/list view toggle.
 
