@@ -9,8 +9,8 @@ WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci --no-audit --no-fund
 
-# Copy build config and source
-COPY tsconfig.json vite.config.ts ./
+# Copy build config, entry point, and source
+COPY tsconfig.json vite.config.ts index.html ./
 COPY src/ ./src/
 COPY public/ ./public/
 
