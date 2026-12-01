@@ -348,5 +348,9 @@ document.getElementById('search')!.addEventListener('input', render);
 document.getElementById('sort-order')!.addEventListener('change', render);
 window.addEventListener('click', (e) => { if (e.target === document.getElementById('modal')) closeModal(); });
 window.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeModal(); });
+const closeBtn = document.getElementById('modal-close');
+if (closeBtn) closeBtn.addEventListener('click', closeModal);
+const modalBtnClose = document.getElementById('modal-btn-close');
+if (modalBtnClose) modalBtnClose.addEventListener('click', closeModal);
 
 loadData();
