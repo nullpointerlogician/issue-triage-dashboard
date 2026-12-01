@@ -509,3 +509,112 @@ body {
 .chevron {
   cursor: pointer;
 }
+
+/* Stat chips — clickable */
+.stat-chip.clickable {
+  cursor: pointer;
+}
+.stat-chip.clickable:hover {
+  filter: brightness(1.1);
+}
+.stat-chip.clickable:active {
+  filter: brightness(0.9);
+}
+
+/* Toolbar actions */
+.btn-export {
+  margin-left: 12px;
+  padding: 6px 14px;
+  font-size: var(--font-size-sm);
+  background: var(--color-neutral-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  color: var(--color-text-primary);
+  cursor: pointer;
+}
+.btn-export:hover {
+  background: #eaecef;
+  border-color: #afb9c1;
+}
+
+.view-toggle {
+  display: flex;
+  gap: 4px;
+  margin-left: 12px;
+}
+.view-btn {
+  padding: 6px 10px;
+  font-size: 1rem;
+  background: var(--color-neutral-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  color: var(--color-text-secondary);
+  cursor: pointer;
+}
+.view-btn:hover {
+  background: #eaecef;
+  border-color: #afb9c1;
+}
+.view-btn.active {
+  background: #0969da;
+  border-color: #0969da;
+  color: #ffffff;
+}
+
+/* Compact list view */
+.view-list .card {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+}
+.view-list .card-header {
+  flex: 1 1 200px;
+  flex-direction: row;
+  justify-content: space-between;
+  margin-bottom: 0;
+  gap: 8px;
+}
+.view-list .card-meta {
+  flex-direction: row;
+  gap: 10px;
+  align-items: center;
+}
+.view-list .chevron {
+  order: 3;
+  margin-left: auto;
+}
+.view-list .issue-title {
+  flex: 1 1 260px;
+  font-size: 1rem;
+  margin-bottom: 0;
+}
+.view-list .labels {
+  flex: 1 1 180px;
+  margin-bottom: 0;
+}
+.view-list .meta {
+  flex: 1 1 220px;
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 0;
+  font-size: 0.8rem;
+}
+.view-list .proximity {
+  order: 2;
+  flex: 0 0 auto;
+}
+.view-list .issue-details {
+  flex-basis: 100%;
+  margin-top: 8px;
+  border-top: 1px solid var(--color-border);
+  padding-top: 12px;
+}
+.view-list .prs-section {
+  flex-basis: 100%;
+  margin-top: 8px;
+  border-top: 1px solid var(--color-border);
+  padding-top: 12px;
+}

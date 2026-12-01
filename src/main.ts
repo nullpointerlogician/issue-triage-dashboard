@@ -10,6 +10,8 @@ let allIssues: Issue[] = [];
 let linksByIssue: Map<number, IssuePRLink[]> = new Map();
 let triageByIssue: Map<number, { verdict: string; estimated_hours: number | null; confidence: string | null }> = new Map();
 let prDetailsCache: Map<number, any> = new Map();
+let currentFilterVerdict = '';
+let currentView = 'grid'; // 'grid' | 'list'
 
 async function loadData(): Promise<void> {
   try {
@@ -71,7 +73,24 @@ function slugify(s: string): string {
   return s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 }
 
-function render(): void {
+function applyViewToggle(): void {
+  const grid = document.getElementById('grid');
+  if (!grid) return;
+  grid.className = currentView === 'list' ? 'grid view-list' : 'grid view-grid';
+  document.querySelectorAll('.view-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.getAttribute('data-view') === currentView);
+  });
+}
+
+function setFilterVerdict(verdict: string): void {
+  currentFilterVerdict = verdict;
+  const sel = document.getElementById('filter-verdict') as HTMLSelectElement;
+  if (sel) sel.value = verdict;
+  applyViewToggle();
+  render();
+}
+
+function exportCSV(): void {
   const searchInput = document.getElementById('search') as HTMLInputElement;
   const sortOrder = document.getElementById('sort-order') as HTMLSelectElement;
   const search = searchInput.value.toLowerCase();
@@ -87,6 +106,70 @@ function render(): void {
   }
 
   const filtered = sorted.filter(issue => {
+    if (currentFilterVerdict) {
+      const t = triageByIssue.get(issue.number);
+      const v = t ? t.verdict : 'not-available';
+      if (v !== currentFilterVerdict) return false;
+    }
+    const haystack = (issue.title + ' ' + issue.body + ' ' + issue.labels.join(' ')).toLowerCase();
+    return haystack.includes(search);
+  });
+
+  const headers = ['#', 'Title', 'Verdict', 'Score', 'Proximity', 'Author', 'Labels', 'Updated', 'URL', 'Linked PRs'];
+  const rows = filtered.map(issue => {
+    const t = triageByIssue.get(issue.number);
+    const verdict = t ? t.verdict : 'not-available';
+    const prox = proximity(issue);
+    const prs = linksByIssue.get(issue.number) || [];
+    return [
+      issue.number,
+      `"${escapeHtml(issue.title)}"`,
+      verdict,
+      prox.score,
+      prox.text,
+      `"${escapeHtml(issue.author || '')}"`,
+      `"${issue.labels.join('; ')}"`,
+      issue.updated_at,
+      issue.html_url,
+      prs.map(p => `#${p.pr_number}`).join(', ')
+    ];
+  });
+
+  const csv = [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `issue-triage-${new Date().toISOString().slice(0, 10)}.csv`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+function render(): void {
+  const searchInput = document.getElementById('search') as HTMLInputElement;
+  const sortOrder = document.getElementById('sort-order') as HTMLSelectElement;
+  const filterVerdictEl = document.getElementById('filter-verdict') as HTMLSelectElement;
+  const search = searchInput.value.toLowerCase();
+  const sort = sortOrder.value;
+  const filterVerdict = filterVerdictEl.value;
+
+  let sorted = [...allIssues];
+  if (sort === 'proximity') {
+    sorted.sort((a, b) => { const sa = (a.merge_proximity?.score || 0); const sb = (b.merge_proximity?.score || 0); return sb - sa || a.number - b.number; });
+  } else if (sort === 'created') {
+    sorted.sort((a, b) => new Date(a.created_at).getTime() - new Date(b.created_at).getTime());
+  } else if (sort === 'number') {
+    sorted.sort((a, b) => a.number - b.number);
+  }
+
+  const filtered = sorted.filter(issue => {
+    if (filterVerdict) {
+      const t = triageByIssue.get(issue.number);
+      const v = t ? t.verdict : 'not-available';
+      if (v !== filterVerdict) return false;
+    }
     const haystack = (issue.title + ' ' + issue.body + ' ' + issue.labels.join(' ')).toLowerCase();
     return haystack.includes(search);
   });
@@ -99,7 +182,9 @@ function render(): void {
   const statFilteredEl = document.getElementById('stat-filtered');
   const statNotAvailable = document.getElementById('stat-not-available');
   let availCount = 0, blockedCount = 0, filteredCount = 0, notAvailCount = 0;
-  allIssues.forEach(issue => {
+  const useFilteredCounts = Boolean(search || filterVerdict);
+  const source = useFilteredCounts ? filtered : allIssues;
+  source.forEach(issue => {
     const t = triageByIssue.get(issue.number);
     const v = t ? t.verdict : 'not-available';
     if (v === 'available') availCount++;
@@ -146,7 +231,7 @@ function render(): void {
     card.innerHTML = `
       <div class="card-header">
         <div class="card-meta">
-          <span class="rank-badge">#${idx + 1}</span>
+          <span class="rank-badge\">#${idx + 1}</span>
           <a href="${escapeHtml(issue.html_url)}" target="_blank" class="card-number" id="issue-title-${issue.number}" rel="noopener noreferrer">#${issue.number}</a>
           <span class="verdict-badge ${verdict}" aria-label="Triage verdict: ${verdict}">${verdict}</span>
           <span class="merge-score ${mergeScoreClass(prox.score)}" aria-label="Score ${prox.score}">${prox.score}</span>
@@ -373,6 +458,33 @@ if (searchEl) searchEl.addEventListener('input', render);
 const sortEl = document.getElementById('sort-order');
 if (sortEl) sortEl.addEventListener('change', render);
 
+const filterEl = document.getElementById('filter-verdict');
+if (filterEl) filterEl.addEventListener('change', (e) => {
+  currentFilterVerdict = (e.target as HTMLSelectElement).value;
+  render();
+});
+
+// Stat chips — clickable filters
+document.querySelectorAll('.stat-chip.clickable').forEach(chip => {
+  chip.addEventListener('click', () => {
+    const verdict = chip.getAttribute('data-verdict');
+    if (verdict) setFilterVerdict(verdict);
+  });
+});
+
+// View toggle
+document.querySelectorAll('.view-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    currentView = btn.getAttribute('data-view') || 'grid';
+    applyViewToggle();
+    render();
+  });
+});
+
+// Export CSV
+const exportBtn = document.getElementById('btn-export');
+if (exportBtn) exportBtn.addEventListener('click', exportCSV);
+
 window.addEventListener('click', (e) => {
   const modal = document.getElementById('modal');
   if (modal && e.target === modal) closeModal();
@@ -384,4 +496,5 @@ if (closeBtn) closeBtn.addEventListener('click', closeModal);
 const modalBtnClose = document.getElementById('modal-btn-close');
 if (modalBtnClose) modalBtnClose.addEventListener('click', closeModal);
 
+applyViewToggle();
 loadData();

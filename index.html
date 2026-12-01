@@ -14,11 +14,16 @@
 
   <div class="container">
     <div class="toolbar">
-      <div class="stat-chip available"><span>Available</span> <span class="val available" id="stat-available">0</span></div>
-      <div class="stat-chip blocked"><span>Blocked</span> <span class="val blocked" id="stat-blocked">0</span></div>
-      <div class="stat-chip filtered"><span>Filtered</span> <span class="val filtered" id="stat-filtered">0</span></div>
-      <div class="stat-chip not-available"><span>Not Available</span> <span class="val not-available" id="stat-not-available">0</span></div>
+      <div class="stat-chip available clickable" data-verdict="available"><span>Available</span> <span class="val available" id="stat-available">0</span></div>
+      <div class="stat-chip blocked clickable" data-verdict="blocked"><span>Blocked</span> <span class="val blocked" id="stat-blocked">0</span></div>
+      <div class="stat-chip filtered clickable" data-verdict="filtered"><span>Filtered</span> <span class="val filtered" id="stat-filtered">0</span></div>
+      <div class="stat-chip not-available clickable" data-verdict="not-available"><span>Not Available</span> <span class="val not-available" id="stat-not-available">0</span></div>
       <div class="stat-chip"><span>Total Issues</span> <span class="val" id="stat-total">0</span></div>
+      <button id="btn-export" class="btn-export" title="Export filtered results to CSV">Export CSV</button>
+      <div class="view-toggle">
+        <button id="btn-view-grid" class="view-btn active" data-view="grid" title="Grid view">&#9732;</button>
+        <button id="btn-view-list" class="view-btn" data-view="list" title="List view">&#9734;</button>
+      </div>
       <select id="sort-order">
         <option value="proximity">Sort: closest to merge first</option>
         <option value="created">Sort: oldest first</option>
@@ -34,7 +39,7 @@
       </select>
     </div>
 
-    <div id="grid" class="grid"></div>
+    <div id="grid" class="grid view-grid"></div>
     <div id="no-results" class="no-results" style="display:none">No issues match your filters.</div>
   </div>
 
