@@ -65,8 +65,8 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
       <div class="ranking-section">
         <div class="ranking-title">Ranking breakdown</div>
         <div class="ranking-item"><span class="ranking-name">Compliance score</span><span class="ranking-badge" style="background:${or(n.score)};color:white">${n.score}</span></div>
-        ${n.factors.length?`<div class="ranking-item"><span class="ranking-name">Factors ✓</span><span class="ranking-value">${n.factors.map(C=>ve(C)).join(", ")}</span></div>`:""}
-        ${Q.length?`<div class="ranking-item"><span class="ranking-name">Missing ✗</span><span class="ranking-value">${Q.map(C=>ve(C)).join(", ")}</span></div>`:""}
+        ${n.factors.length?n.factors.map(C=>`<div class="ranking-item"><span class="ranking-name">Factor ✓</span><span class="ranking-value">${ve(C)}</span></div>`).join(""):""}
+        ${Q.length?Q.map(C=>`<div class="ranking-item"><span class="ranking-name">Missing ✗</span><span class="ranking-value">${ve(C)}</span></div>`).join(""):""}
       </div>
       ${d>0?`<div class="detail-row"><span class="detail-label">Reviews</span><span class="detail-value">${d} (${V}✓ approved, ${he}● commented, ${me}✗ changes requested)</span></div>`:""}
       ${T>0?`<div class="detail-row"><span class="detail-label">Comments</span><span class="detail-value">${T}</span></div>`:""}
