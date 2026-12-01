@@ -33,7 +33,29 @@ Format per entry:
 
 ---
 
-## 2026-12-01 — Fix stat chips showing 0; add per-label tag coloring (done)
+## 2026-12-01 — Improve dashboard: clickable chips, CSV export, list view, working filter (done)
+
+**Decision:** Enhance the dashboard UX: make stat chips clickable filters, fix the non-functional verdict filter dropdown, add CSV export, and add grid/list view toggle.
+
+**Inputs:** `index.html` (export button, view toggle, clickable chip markup), `src/main.ts` (filter logic, click handlers, CSV export, view toggle), `src/styles.css` (chip hover, button styles, list view layout), `npm run build`, `npm run test`.
+
+**Outputs:**
+- `index.html` — added Export CSV button, view-toggle buttons, `data-verdict` on stat chips, `view-grid`/`view-list` classes on grid
+- `src/main.ts` — filterVerdict state, stat chips set filter + re-render, filter dropdown now filters grid, chip counts reflect filtered results (search + verdict), CSV export function, view toggle applies CSS class
+- `src/styles.css` — clickable chip hover/active, export button, view toggle buttons, compact list view layout
+- Commit `fb78423` on `main`, pushed to `origin/main`
+
+**Reasoning:** The verdict filter dropdown existed but had no effect on rendering. Stat chips showed totals only and weren't clickable. No way to export results. Single dense grid view. These additions make the dashboard a practical triage tool: filter by verdict via chips or dropdown, see filtered counts, export shortlists, switch to compact list for scanning many issues.
+
+**Verification:** `npm run test` — 60/60 pass; `npm run build` — succeeds; CSS asset 9.52 kB.
+
+**Deployment status:** Pushed to `origin/main`; GitHub Actions CI/CD pipeline will rebuild and redeploy.
+
+**Status:** done
+
+**Distill:** no
+
+---
 
 **Decision:** Fix `render()` in `src/main.ts` to count verdicts across all issues and update all stat chips (Available, Blocked, Filtered, Not Available, Total Issues) — previously only `stat-total` was updated, leaving the four verdict stat chips hardcoded at `0` in `index.html`. Added GitHub-style per-label colors in `src/styles.css` for label prefixes (`type/*`, `comp/*`, `area/*`, `platform/*`, `provider/*`, `P2/P3/P4`) and verdict labels so tags show distinct colors instead of uniform gray.
 
