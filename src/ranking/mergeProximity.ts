@@ -71,10 +71,10 @@ export function computeMergeProximity(
     score += cfg.bugLabel;
     factors.push('bug');
   }
-  if (labels.some(l => /priority-p2/i.test(l))) {
+  if (labels.some(l => /^p2$/i.test(l))) {
     score += cfg.priorityP2;
     factors.push('P2');
-  } else if (labels.some(l => /priority-p3/i.test(l))) {
+  } else if (labels.some(l => /^p3$/i.test(l))) {
     score += cfg.priorityP3;
     factors.push('P3');
   }

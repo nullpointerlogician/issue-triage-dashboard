@@ -340,12 +340,25 @@ async function openModal(issue: Issue, prs: IssuePRLink[], t: { verdict: string;
 }
 
 function closeModal(): void {
-  document.getElementById('modal')!.classList.remove('open');
+  const modal = document.getElementById('modal');
+  if (modal) modal.classList.remove('open');
 }
 
-document.getElementById('search')!.addEventListener('input', render);
-document.getElementById('sort-order')!.addEventListener('change', render);
-window.addEventListener('click', (e) => { if (e.target === document.getElementById('modal')) closeModal(); });
+const searchEl = document.getElementById('search');
+if (searchEl) searchEl.addEventListener('input', render);
+
+const sortEl = document.getElementById('sort-order');
+if (sortEl) sortEl.addEventListener('change', render);
+
+window.addEventListener('click', (e) => {
+  const modal = document.getElementById('modal');
+  if (modal && e.target === modal) closeModal();
+});
 window.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeModal(); });
+
+const closeBtn = document.getElementById('modal-close');
+if (closeBtn) closeBtn.addEventListener('click', closeModal);
+const modalBtnClose = document.getElementById('modal-btn-close');
+if (modalBtnClose) modalBtnClose.addEventListener('click', closeModal);
 
 loadData();
