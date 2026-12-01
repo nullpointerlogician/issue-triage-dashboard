@@ -121,7 +121,8 @@ async function togglePRDetail(card: HTMLElement, details: HTMLElement, prNumber:
       ${prDetail.body ? `<div class="body-section"><div class="body-title">Description</div><div class="issue-body">${renderMarkdown(prDetail.body)}</div></div>` : ''}
       <div class="ranking-section">
         <div class="ranking-title">Ranking breakdown</div>
-        <div class="ranking-item"><span class="ranking-name">Compliance score</span><span class="ranking-badge" style="background:${progressColor(comp.score)};color:white">${comp.score}</span><span class="ranking-value">${comp.factors.join(', ') || '—'}</span></div>
+        <div class="ranking-item"><span class="ranking-name">Compliance score</span><span class="ranking-badge" style="background:${progressColor(comp.score)};color:white">${comp.score}</span></div>
+      ${comp.factors.map(f => `<div class="detail-row"><span class="detail-label">${escapeHtml(f)}</span><span class="detail-value">+</span></div>`).join('')}
       </div>
     `;
     contentEl.style.display = 'block';
