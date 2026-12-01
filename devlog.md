@@ -13,7 +13,27 @@ Format per entry:
 
 ---
 
-## 2026-12-01 — Fix stale dist build causing addEventListener null error (done)
+## 2026-12-01 — Each compliance factor on its own ranking item line (done)
+
+**Decision:** Expanded PR detail ranking breakdown now shows each compliance factor and missing factor as individual structured rows (one per line) instead of comma-separated strings on a single line.
+
+**Inputs:** `src/components/PRCard.ts` (ranking section template), `npm run build`, `npm run test`.
+
+**Outputs:**
+- `src/components/PRCard.ts` — each factor in `comp.factors` renders as its own `<div class="ranking-item">` row; each missing factor renders as its own row
+- Commit `284b8be` on `main`, pushed to `origin/main`
+
+**Reasoning:** Previously all factors were joined into one comma-separated string per row. Now each factor/missing factor gets its own ranking-item row for better scannability.
+
+**Verification:** `npm run test` — 60/60 pass; `npm run build` — succeeds.
+
+**Deployment status:** Pushed to `origin/main`; GitHub Actions CI/CD pipeline will rebuild and redeploy.
+
+**Status:** done
+
+**Distill:** yes
+
+---
 
 **Decision:** Rebuild and commit the `dist/` directory so the deployed GitHub Pages site serves the current `src/main.ts` which includes null guards on all `document.getElementById()` calls before `addEventListener`. Do NOT push — local commit only.
 
