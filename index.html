@@ -1,0 +1,1154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Issue Triage Dashboard — Hermes Agent Contribution Candidates</title>
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js" integrity="sha384-948ahk4ZmxYVYOc+rxN1H2gM1EJ2Duhp7uHtZ4WSLkV4Vtx5MUqnV+l7u9B+jFv+" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.0.6/dist/purify.min.js" integrity="sha384-cwS6YdhLI7XS60eoDiC+egV0qHp8zI+Cms46R0nbn8JrmoAzV9uFL60etMZhAnSu" crossorigin="anonymous"></script>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'self'; form-action 'self';">
+<meta http-equiv="X-Content-Type-Options" content="nosniff">
+<meta http-equiv="Referrer-Policy" content="no-referrer">
+<style>
+  /* ===== Design tokens ===== */
+  :root {
+    --color-bg: #f6f8fa;
+    --color-surface: #ffffff;
+    --color-border: #d0d7de;
+    --color-border-focus: #0969da;
+    --color-text-primary: #24292e;
+    --color-text-secondary: #57606a;
+    --color-text-tertiary: #6e7781;
+    --color-link: #0969da;
+    --color-link-hover: #0550ae;
+    --color-success: #1a7e35;
+    --color-success-bg: #dcfcf7;
+    --color-warning: #8a6d00;
+    --color-warning-bg: #fdf6dc;
+    --color-error: #8b1616;
+    --color-error-bg: #ffeef0;
+    --color-neutral: #6e7781;
+    --color-neutral-bg: #f3f4f6;
+    --radius: 8px;
+    --radius-sm: 6px;
+    --shadow-sm: 0 1px 2px rgba(0,0,0,0.04);
+    --shadow-md: 0 4px 12px rgba(0,0,0,0.08);
+    --transition: 0.15s ease;
+    --font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    --font-size-sm: 0.75rem;
+    --font-size-base: 0.9rem;
+    --font-size-lg: 1.05rem;
+    --font-size-xl: 1.25rem;
+    --line-height: 1.5;
+  }
+
+  /* ===== Reset & base ===== */
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: var(--font-family);
+    font-size: var(--font-size-base);
+    line-height: var(--line-height);
+    margin: 0;
+    background: var(--color-bg);
+    color: var(--color-text-primary);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ===== Skip link (ADA: bypass blocks) ===== */
+  .skip-link {
+    position: absolute;
+    left: -9999px;
+    top: auto;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    z-index: 9999;
+  }
+  .skip-link:focus {
+    position: fixed;
+    top: 12px;
+    left: 12px;
+    width: auto;
+    height: auto;
+    padding: 10px 16px;
+    background: #000;
+    color: #fff;
+    border-radius: 4px;
+    z-index: 10000;
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  /* ===== Focus styles (ADA: visible focus indicator) ===== */
+  :focus-visible {
+    outline: 3px solid var(--color-border-focus);
+    outline-offset: 2px;
+  }
+  :focus:not(:focus-visible) { outline: none; }
+
+  /* ===== Layout ===== */
+  .container {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 24px;
+  }
+
+  header {
+    background: var(--color-link);
+    color: #fff;
+    padding: 20px 28px;
+    border-radius: var(--radius) var(--radius) 0 0;
+    margin-bottom: 0;
+  }
+  header .header-inner { display: flex; flex-direction: column; gap: 6px; }
+  header h1 { margin: 0; font-size: var(--font-size-xl); font-weight: 700; letter-spacing: -0.01em; }
+  header .subtitle { margin: 0; font-size: var(--font-size-sm); opacity: 0.95; color: #e7edf5; }
+
+  /* ===== Toolbar ===== */
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 24px;
+    align-items: flex-start;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    padding: 16px 20px;
+    box-shadow: var(--shadow-sm);
+  }
+  .toolbar .stat-chip {
+    background: var(--color-neutral-bg);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    padding: 8px 14px;
+    font-size: var(--font-size-sm);
+    font-weight: 600;
+    white-space: nowrap;
+    color: var(--color-text-secondary);
+  }
+  .toolbar .stat-chip .val {
+    font-size: 1.1rem;
+    margin-left: 6px;
+    font-weight: 700;
+    color: var(--color-text-primary);
+  }
+  .toolbar .stat-chip.available .val { color: var(--color-success); }
+  .toolbar .stat-chip.blocked .val { color: var(--color-error); }
+  .toolbar .stat-chip.filtered .val { color: var(--color-warning); }
+  .toolbar .stat-chip.not-available .val { color: var(--color-neutral); }
+
+  .toolbar .control-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-left: auto;
+  }
+  .toolbar label {
+    font-size: var(--font-size-sm);
+    font-weight: 600;
+    color: var(--color-text-secondary);
+    white-space: nowrap;
+  }
+  .toolbar input#search,
+  .toolbar select {
+    padding: 10px 14px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    background: var(--color-surface);
+    font-size: var(--font-size-base);
+    color: var(--color-text-primary);
+    min-width: 240px;
+  }
+  .toolbar input#search:focus,
+  .toolbar select:focus {
+    border-color: var(--color-border-focus);
+    outline: 3px solid var(--color-border-focus);
+    outline-offset: 1px;
+  }
+
+  /* ===== Grid ===== */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+
+  .no-results {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 72px 24px;
+    color: var(--color-text-tertiary);
+    font-size: var(--font-size-lg);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-sm);
+  }
+
+  /* ===== Cards ===== */
+  .card {
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    transition: box-shadow var(--transition), border-color var(--transition);
+    box-shadow: var(--shadow-sm);
+  }
+  .card:hover {
+    border-color: var(--color-link);
+    box-shadow: var(--shadow-md);
+  }
+  .card.available { border-left: 4px solid var(--color-success); }
+  .card.blocked { border-left: 4px solid var(--color-error); }
+  .card.filtered { border-left: 4px solid var(--color-warning); }
+  .card.not-available { border-left: 4px solid var(--color-neutral); }
+
+  .card:focus-within {
+    outline: 3px solid var(--color-border-focus);
+    outline-offset: 2px;
+  }
+
+  .card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+  .card-meta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .card-number {
+    font-size: var(--font-size-sm);
+    font-weight: 700;
+    color: var(--color-link);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .card-number:hover { text-decoration: underline; }
+  .rank-badge {
+    font-size: var(--font-size-sm);
+    font-weight: 700;
+    color: var(--color-text-tertiary);
+    margin-right: 6px;
+    white-space: nowrap;
+  }
+  .verdict-badge {
+    display: inline-flex;
+    align-items: center;
+    font-size: var(--font-size-sm);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    padding: 2px 8px;
+    border-radius: var(--radius-sm);
+    color: #fff;
+    margin-left: 6px;
+  }
+  .verdict.available { background: var(--color-success); }
+  .verdict.blocked { background: var(--color-error); }
+  .verdict.filtered { background: var(--color-warning); }
+  .verdict.not-available { background: var(--color-neutral); }
+
+  .merge-score {
+    font-size: var(--font-size-sm);
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: var(--radius-sm);
+    margin-left: auto;
+    white-space: nowrap;
+  }
+  .merge-score.high { background: var(--color-success-bg); color: var(--color-success); }
+  .merge-score.medium { background: var(--color-warning-bg); color: var(--color-warning); }
+  .merge-score.low { background: var(--color-error-bg); color: var(--color-error); }
+  .merge-score.none { background: var(--color-neutral-bg); color: var(--color-neutral); }
+
+  .issue-title {
+    font-size: var(--font-size-lg);
+    font-weight: 600;
+    margin: 6px 0 8px 0;
+    color: var(--color-text-primary);
+  }
+  .issue-title a { color: inherit; text-decoration: none; }
+  .issue-title a:hover { text-decoration: underline; }
+
+  .labels {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
+  .label {
+    font-size: var(--font-size-sm);
+    padding: 2px 8px;
+    border-radius: var(--radius-sm);
+    border: 1px solid rgba(0,0,0,0.1);
+    background: var(--color-neutral-bg);
+    color: var(--color-text-secondary);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .label.type-bug { border-color: #d73a49; color: #d73a49; background: #ffebe9; }
+  .label.type-feature { border-color: #1b7f37; color: #1b7f37; background: #e6fbee; }
+  .label.priority-p2 { border-color: var(--color-warning); color: var(--color-warning); background: var(--color-warning-bg); }
+  .label.priority-p3 { border-color: var(--color-neutral); color: var(--color-neutral); background: var(--color-neutral-bg); }
+  .label.comp-cli { border-color: var(--color-link); color: var(--color-link); background: #dfe9f9; }
+  .label.comp-agent { border-color: var(--color-warning); color: var(--color-warning); background: var(--color-warning-bg); }
+
+  .meta {
+    font-size: var(--font-size-sm);
+    color: var(--color-text-tertiary);
+    margin-bottom: 10px;
+    border-top: 1px solid #f3f4f6;
+    padding-top: 8px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+
+  .proximity {
+    font-size: var(--font-size-sm);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin-top: 8px;
+    padding: 4px 8px;
+    border-radius: var(--radius-sm);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .proximity.high { background: var(--color-success-bg); color: var(--color-success); }
+  .proximity.medium { background: var(--color-warning-bg); color: var(--color-warning); }
+  .proximity.low { background: var(--color-error-bg); color: var(--color-error); }
+  .proximity.none { background: var(--color-neutral-bg); color: var(--color-neutral); }
+
+  /* ===== Issue details (expandable) ===== */
+  .issue-details {
+    margin-top: 10px;
+    padding: 12px;
+    background: #fafbfc;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    animation: slideDown 0.2s ease-out;
+  }
+  .issue-details h3 {
+    margin: 0 0 10px 0;
+    font-size: var(--font-size-sm);
+    color: var(--color-text-primary);
+    border-bottom: 1px solid #eaecef;
+    padding-bottom: 6px;
+  }
+  .issue-details .chevron {
+    font-size: var(--font-size-sm);
+    color: var(--color-text-tertiary);
+    margin-left: auto;
+    transition: transform var(--transition);
+  }
+  .issue-details .chevron.expanded { transform: rotate(180deg); }
+  .issue-details .score-section {
+    margin-top: 10px;
+    border-top: 1px solid #eaecef;
+    padding-top: 8px;
+  }
+  .issue-details .score-title {
+    font-size: var(--font-size-sm);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--color-text-secondary);
+    margin-bottom: 6px;
+  }
+  .issue-details .score-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: var(--font-size-sm);
+    margin-bottom: 5px;
+    padding: 5px 8px;
+    border-radius: var(--radius-sm);
+    background: var(--color-surface);
+    border: 1px solid #eaecef;
+  }
+  .issue-details .score-name {
+    font-weight: 600;
+    color: var(--color-text-primary);
+  }
+  .issue-details .score-value {
+    font-weight: 700;
+    color: var(--color-link);
+  }
+
+  /* ===== PR list ===== */
+  .prs-section {
+    margin-top: 16px;
+    border-top: 1px solid #f3f4f6;
+    padding-top: 12px;
+  }
+  .prs-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: var(--font-size-sm);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--color-text-secondary);
+    margin-bottom: 8px;
+  }
+  .pr-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .pr-item {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    padding: 10px 12px;
+    background: var(--color-neutral-bg);
+    border-radius: var(--radius-sm);
+    font-size: var(--font-size-sm);
+    cursor: pointer;
+    transition: background var(--transition), border-color var(--transition);
+    border: 1px solid transparent;
+  }
+  .pr-item:hover {
+    background: #e9ecef;
+    border-color: var(--color-border);
+  }
+  .pr-item:focus-visible {
+    outline: 3px solid var(--color-border-focus);
+    outline-offset: 1px;
+  }
+  .pr-item.expanded {
+    background: var(--color-surface);
+    border-color: var(--color-link);
+    margin-bottom: 8px;
+    box-shadow: var(--shadow-sm);
+  }
+  .pr-item .chevron {
+    font-size: var(--font-size-sm);
+    color: var(--color-text-tertiary);
+    margin-left: auto;
+    transition: transform var(--transition);
+  }
+  .pr-item.expanded .chevron { transform: rotate(180deg); }
+  .pr-number {
+    font-weight: 700;
+    color: var(--color-link);
+    text-decoration: none;
+    white-space: nowrap;
+    min-width: 36px;
+  }
+  .pr-number:hover { text-decoration: underline; }
+  .pr-title {
+    flex: 1;
+    color: var(--color-text-primary);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .pr-state {
+    font-size: 0.65rem;
+    font-weight: 700;
+    padding: 1px 6px;
+    border-radius: var(--radius-sm);
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .pr-state.open { background: var(--color-success-bg); color: var(--color-success); }
+  .pr-state.closed { background: var(--color-error-bg); color: var(--color-error); }
+  .pr-state.merged { background: #e6fbee; color: #1b7f37; }
+  .pr-compliance {
+    font-size: var(--font-size-sm);
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: var(--radius-sm);
+    white-space: nowrap;
+  }
+  .pr-compliance.high { background: var(--color-success-bg); color: var(--color-success); }
+  .pr-compliance.medium { background: var(--color-warning-bg); color: var(--color-warning); }
+  .pr-compliance.low { background: var(--color-error-bg); color: var(--color-error); }
+
+  /* PR meta badges — reviews/comments counts */
+  .pr-meta-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    font-size: var(--font-size-sm);
+    font-weight: 700;
+    padding: 1px 6px;
+    border-radius: var(--radius-sm);
+    background: var(--color-neutral-bg);
+    color: var(--color-text-secondary);
+    border: 1px solid var(--color-border);
+    margin-left: 6px;
+    white-space: nowrap;
+  }
+
+  .pr-details {
+    margin-top: 10px;
+    padding: 12px;
+    background: #fafbfc;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    animation: slideDown 0.2s ease-out;
+  }
+  .pr-details h3 {
+    margin: 0 0 10px 0;
+    font-size: var(--font-size-sm);
+    color: var(--color-text-primary);
+    border-bottom: 1px solid #eaecef;
+    padding-bottom: 6px;
+  }
+  .pr-details .detail-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: var(--font-size-sm);
+    margin-bottom: 6px;
+    padding: 4px 0;
+    border-bottom: 1px solid #f1f3f4;
+  }
+  .pr-details .detail-row:last-child { border-bottom: none; }
+  .pr-details .detail-label {
+    color: var(--color-text-secondary);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .pr-details .detail-value {
+    color: var(--color-text-primary);
+    text-align: right;
+  }
+  .pr-details .body-section {
+    margin-top: 12px;
+    border-top: 1px solid #eaecef;
+    padding-top: 10px;
+  }
+  .pr-details .body-title {
+    font-size: var(--font-size-sm);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--color-text-secondary);
+    margin-bottom: 6px;
+  }
+  .pr-details .ranking-section {
+    margin-top: 12px;
+    border-top: 1px solid #eaecef;
+    padding-top: 10px;
+  }
+  .pr-details .ranking-title {
+    font-size: var(--font-size-sm);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--color-text-secondary);
+    margin-bottom: 8px;
+  }
+  .pr-details .ranking-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: var(--font-size-sm);
+    margin-bottom: 5px;
+    padding: 5px 8px;
+    border-radius: var(--radius-sm);
+    background: var(--color-surface);
+    border: 1px solid #eaecef;
+  }
+  .pr-details .ranking-item.pass { background: #f0fff4; border-color: #d8f5dc; }
+  .pr-details .ranking-item.fail { background: #fffef0; border-color: #f3e5ab; }
+  .pr-details .ranking-name {
+    font-weight: 600;
+    color: var(--color-text-primary);
+  }
+  .pr-details .ranking-badge {
+    font-size: 0.68rem;
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: var(--radius-sm);
+  }
+  .pr-details .ranking-badge.pass { background: #d8f5dc; color: var(--color-success); }
+  .pr-details .ranking-badge.fail { background: #f3e5ab; color: var(--color-warning); }
+  .pr-details .ranking-value { color: var(--color-text-secondary); }
+
+  /* ===== Modal ===== */
+  .modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.45);
+    z-index: 1000;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .modal.open { display: flex; }
+  .modal-content {
+    background: var(--color-surface);
+    border-radius: var(--radius);
+    width: 90%;
+    max-width: 860px;
+    max-height: 90vh;
+    overflow: auto;
+    padding: 28px;
+    position: relative;
+    box-shadow: var(--shadow-md);
+  }
+  .modal-close {
+    position: absolute;
+    top: 16px;
+    right: 20px;
+    font-size: 1.75rem;
+    cursor: pointer;
+    color: var(--color-text-tertiary);
+    border: none;
+    background: none;
+    line-height: 1;
+    padding: 4px 8px;
+  }
+  .modal-close:hover { color: var(--color-text-primary); }
+  .modal-body { display: grid; grid-template-columns: 1fr; gap: 20px; }
+  .modal-body h2 {
+    margin-top: 0;
+    font-size: var(--font-size-xl);
+    font-weight: 700;
+  }
+  .modal-body .issue-body {
+    white-space: pre-wrap;
+    background: var(--color-neutral-bg);
+    padding: 12px;
+    border-radius: var(--radius-sm);
+    font-size: 0.85rem;
+    max-height: 400px;
+    overflow: auto;
+    border: 1px solid #eaecef;
+  }
+  .modal-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 24px;
+    justify-content: flex-end;
+  }
+
+  /* ===== Animations ===== */
+  @keyframes slideDown {
+    from { opacity: 0; transform: translateY(-4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ===== Markdown rendering styles ===== */
+  .issue-body {
+    font-size: var(--font-size-sm);
+    color: var(--color-text-primary);
+    line-height: 1.6;
+    white-space: normal;
+    overflow: auto;
+  }
+  .issue-body h1, .issue-body h2, .issue-body h3, .issue-body h4 {
+    font-weight: 600;
+    margin-top: 1.2em;
+    margin-bottom: 0.6em;
+    border-bottom: 1px solid var(--color-border);
+    padding-bottom: 0.3em;
+  }
+  .issue-body h1 { font-size: 1.4rem; }
+  .issue-body h2 { font-size: 1.2rem; }
+  .issue-body h3 { font-size: 1.1rem; }
+  .issue-body h4 { font-size: 1rem; }
+  .issue-body p { margin: 0.8em 0; }
+  .issue-body code {
+    font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+    font-size: 0.85em;
+    background: var(--color-neutral-bg);
+    padding: 0.2em 0.4em;
+    border-radius: 4px;
+    color: var(--color-text-primary);
+  }
+  .issue-body pre {
+    background: #f6f8fa;
+    border: 1px solid var(--color-border);
+    border-radius: 6px;
+    padding: 16px;
+    margin: 1em 0;
+    overflow-x: auto;
+    font-size: 0.85rem;
+    line-height: 1.45;
+  }
+  .issue-body pre code {
+    padding: 0;
+    background: transparent;
+    font-size: inherit;
+    line-height: inherit;
+  }
+  .issue-body table {
+    border-collapse: collapse;
+    width: 100%;
+    margin: 1em 0;
+    font-size: 0.85rem;
+  }
+  .issue-body table th, .issue-body table td {
+    border: 1px solid var(--color-border);
+    padding: 6px 10px;
+    text-align: left;
+  }
+  .issue-body table th { background: var(--color-neutral-bg); font-weight: 600; }
+  .issue-body ul, .issue-body ol { margin: 0.8em 0 0.8em 1.5em; padding-left: 1em; }
+  .issue-body li { margin: 0.4em 0; }
+  .issue-body blockquote {
+    margin: 0.8em 0;
+    padding: 0.6em 1em;
+    border-left: 4px solid var(--color-border-focus);
+    background: var(--color-neutral-bg);
+    color: var(--color-text-secondary);
+  }
+  .issue-body a { color: var(--color-link); text-decoration: underline; }
+  .issue-body strong, .issue-body b { font-weight: 600; }
+  .issue-body em, .issue-body i { font-style: italic; }
+
+  /* ===== Reduced motion ===== */
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+
+  /* ===== Responsive ===== */
+  @media (max-width: 640px) {
+    .container { padding: 14px; }
+    .toolbar { flex-direction: column; align-items: stretch; }
+    .toolbar .control-group { margin-left: 0; width: 100%; justify-content: space-between; }
+    .toolbar input#search { min-width: auto; flex: 1; }
+    .toolbar select { min-width: auto; flex: 1; }
+    .grid { grid-template-columns: 1fr; }
+    header { padding: 16px 20px; }
+    .modal-content { width: 95%; margin: 12px; padding: 20px; }
+  }
+</style>
+</head>
+<body>
+
+  <!-- ADA: skip to main content -->
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  <header>
+    <div class="header-inner">
+      <h1>Issue Triage Dashboard</h1>
+      <div class="subtitle">Read-only snapshot of NousResearch/hermes-agent issues &amp; PRs &bull; No upstream writes &bull; Updated automatically</div>
+    </div>
+  </header>
+
+  <div class="container" id="main-content">
+    <div class="toolbar" role="search" aria-label="Issue filtering controls">
+      <div class="stat-chip"><span>Total Issues</span> <span class="val" id="stat-total">0</span></div>
+      <div class="control-group">
+        <label for="sort-order">Sort by</label>
+        <select id="sort-order" aria-label="Sort order">
+          <option value="proximity">Closest to merge first</option>
+          <option value="created">Oldest first</option>
+          <option value="number">Issue number</option>
+        </select>
+        <label for="search" style="display:none">Search issues</label>
+        <input type="text" id="search" placeholder="Search issues by title, labels, body…" aria-label="Search issues by title, labels, body">
+      </div>
+    </div>
+
+    <div id="grid" class="grid" aria-live="polite"></div>
+    <div id="no-results" class="no-results" style="display:none" role="status" aria-label="Search results">
+      No issues match your current filters. Try adjusting the search or sort order.
+    </div>
+  </div>
+
+  <!-- Issue detail modal -->
+  <div class="modal" id="modal" aria-modal="true" role="dialog" aria-labelledby="modal-title">
+    <button class="modal-close" onclick="closeModal()" aria-label="Close issue details">&times;</button>
+    <div class="modal-content">
+      <div id="modal-body">
+        <h2 id="modal-title">Issue details</h2>
+      </div>
+      <div class="modal-actions">
+        <button onclick="closeModal()" class="btn-primary" aria-label="Close issue details modal">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <style>
+    .btn-primary {
+      padding: 10px 20px;
+      background: var(--color-link);
+      color: #fff;
+      border: none;
+      border-radius: var(--radius-sm);
+      font-size: var(--font-size-base);
+      font-weight: 600;
+      cursor: pointer;
+      transition: background var(--transition);
+    }
+    .btn-primary:hover { background: var(--color-link-hover); }
+    .btn-primary:focus-visible {
+      outline: 3px solid var(--color-border-focus);
+      outline-offset: 2px;
+    }
+  </style>
+
+  <script>
+  // ===== Data =====
+  let allIssues = [];
+  let linksByIssue = {};
+  let triageByIssue = {};
+
+  async function loadData() {
+    try {
+      const res = await fetch('dashboard_data.json');
+      if (!res.ok) throw new Error('Failed to load dashboard data');
+      const data = await res.json();
+      allIssues = data.issues || [];
+      triageByIssue = data.triage || {};
+
+      // Index links by issue
+      linksByIssue = {};
+      (data.links || []).forEach(l => {
+        if (!linksByIssue[l.issue_number]) linksByIssue[l.issue_number] = [];
+        linksByIssue[l.issue_number].push(l);
+      });
+
+      render();
+    } catch (err) {
+      const grid = document.getElementById('grid');
+      grid.innerHTML = '<div class="no-results" role="alert" aria-label="Load error">Unable to load dashboard data. Please refresh the page.</div>';
+      console.error(err);
+    }
+  }
+
+  function verdictColor(v) {
+    const c = { available: '#1a7e35', blocked: '#8b1616', filtered: '#8a6d00', 'not-available': '#6e7781', 'already-fixed': '#6e7781' };
+    return c[v] || '#6e7781';
+  }
+
+  function mergeScoreClass(score) {
+    if (score >= 60) return 'high';
+    if (score >= 30) return 'medium';
+    if (score > 0) return 'low';
+    return 'none';
+  }
+
+  function proximity(issue) {
+    const mp = issue.merge_proximity || { score: 0, factors: [] };
+    const t = triageByIssue[issue.number];
+    if (t && t.verdict === 'not-available') return { level: 'none', text: 'Taken — existing PR', score: mp.score, factors: mp.factors };
+    if (mp.score >= 60) return { level: 'high', text: 'Close to merge', score: mp.score, factors: mp.factors };
+    if (mp.score >= 30) return { level: 'medium', text: 'Some progress', score: mp.score, factors: mp.factors };
+    if (mp.score > 0) return { level: 'low', text: 'Early stage', score: mp.score, factors: mp.factors };
+    return { level: 'none', text: 'No path yet', score: mp.score, factors: mp.factors };
+  }
+
+  function slugify(s) { return s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); }
+  function escapeHtml(s) { return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]); }
+  function renderMarkdown(md) {
+    if (!md) return '';
+    const html = marked.parse(String(md));
+    return typeof DOMPurify !== 'undefined' ? DOMPurify.sanitize(html) : html;
+  }
+
+  function render() {
+    const search = document.getElementById('search').value.toLowerCase();
+    const sortOrder = document.getElementById('sort-order').value;
+
+    // Sort issues
+    let sorted = [...allIssues];
+    if (sortOrder === 'proximity') {
+      sorted.sort((a, b) => {
+        const sa = (a.merge_proximity && a.merge_proximity.score) || 0;
+        const sb = (b.merge_proximity && b.merge_proximity.score) || 0;
+        return sb - sa || a.number - b.number;
+      });
+    } else if (sortOrder === 'created') {
+      sorted.sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
+    } else if (sortOrder === 'number') {
+      sorted.sort((a, b) => a.number - b.number);
+    }
+
+    const filtered = sorted.filter(issue => {
+      const haystack = (issue.title + ' ' + issue.body + ' ' + issue.labels.join(' ')).toLowerCase();
+      return haystack.includes(search);
+    });
+
+    // Stats
+    document.getElementById('stat-total').textContent = allIssues.length;
+
+    const grid = document.getElementById('grid');
+    const noResults = document.getElementById('no-results');
+    grid.innerHTML = '';
+
+    if (filtered.length === 0) {
+      noResults.style.display = 'block';
+      return;
+    }
+    noResults.style.display = 'none';
+
+    filtered.forEach((issue, idx) => {
+      const t = triageByIssue[issue.number];
+      const verdict = t ? t.verdict : 'not-available';
+      const prox = proximity(issue);
+      const prs = (linksByIssue[issue.number] || []).slice().sort((a, b) => {
+        const ca = (a.compliance && a.compliance.score) || 0;
+        const cb = (b.compliance && b.compliance.score) || 0;
+        return cb - ca || (a.pr_number || 0) - (b.pr_number || 0);
+      });
+
+      // Build urgency breakdown HTML
+      const urgencyItems = [];
+      if (issue.state === 'open') urgencyItems.push('<span class="score-item"><span class="score-name">Open issue</span><span class="score-value">+20</span></span>');
+      if (!issue.assignee) urgencyItems.push('<span class="score-item"><span class="score-name">Unassigned</span><span class="score-value">+10</span></span>');
+      const updated_at = issue.updated_at;
+      if (updated_at) {
+        try {
+          const days = (new Date() - new Date(updated_at)) / (1000 * 60 * 60 * 24);
+          if (days < 7) urgencyItems.push('<span class="score-item"><span class="score-name">Recent activity</span><span class="score-value">+5</span></span>');
+          else if (days > 90) urgencyItems.push('<span class="score-item"><span class="score-name">Stale (&gt;90d)</span><span class="score-value">-5</span></span>');
+        } catch {}
+      }
+      const comments = issue.comments || 0;
+      if (comments) urgencyItems.push(`<span class="score-item"><span class="score-name">Comments</span><span class="score-value">+${Math.min(comments * 1, 5)}</span></span>`);
+      const labels = issue.labels || [];
+      if (labels.some(l => /bug/i.test(l))) urgencyItems.push('<span class="score-item"><span class="score-name">Bug</span><span class="score-value">+5</span></span>');
+      const urgencyHtml = urgencyItems.length ? urgencyItems.join('') : '<span class="score-item"><span class="score-name">None</span><span class="score-value">+0</span></span>';
+
+      // Build feasibility breakdown HTML
+      const feasibilityItems = [];
+      const merged_prs = prs.filter(p => p.state === 'merged');
+      const open_prs = prs.filter(p => p.state === 'open');
+      const closed_prs = prs.filter(p => p.state === 'closed');
+      if (merged_prs.length > 0) {
+        const best = merged_prs[0];
+        const prScore = best.compliance && best.compliance.score || 0;
+        feasibilityItems.push('<span class="score-item"><span class="score-name">Merged PR</span><span class="score-value">+50</span></span>');
+      } else if (open_prs.length > 0) {
+        const best = open_prs.reduce((best, p) => (p.compliance && p.compliance.score || 0) > (best.compliance && best.compliance.score || 0) ? p : best, open_prs[0]);
+        const prScore = best.compliance && best.compliance.score || 0;
+        const reviews = best.reviews || [];
+        const reviewCount = Array.isArray(reviews) ? reviews.length : 0;
+        if (reviewCount > 0) {
+          feasibilityItems.push(`<span class="score-item"><span class="score-name">Open PR w/ reviews</span><span class="score-value">+${40 + Math.min(Math.floor(prScore / 7), 10)}</span></span>`);
+        } else {
+          feasibilityItems.push(`<span class="score-item"><span class="score-name">Open PR</span><span class="score-value">+${25 + Math.min(Math.floor(prScore / 8), 8)}</span></span>`);
+        }
+      } else if (closed_prs.length > 0) {
+        const best = closed_prs.reduce((best, p) => (p.compliance && p.compliance.score || 0) > (best.compliance && best.compliance.score || 0) ? p : best, closed_prs[0]);
+        const prScore = best.compliance && best.compliance.score || 0;
+        feasibilityItems.push('<span class="score-item"><span class="score-name">Closed PR</span><span class="score-value">+5</span></span>');
+      } else if (prs.length > 0) {
+        feasibilityItems.push('<span class="score-item"><span class="score-name">Linked PR</span><span class="score-value">+5</span></span>');
+      }
+      const feasibilityHtml = feasibilityItems.length ? feasibilityItems.join('') : '<span class="score-item"><span class="score-name">None</span><span class="score-value">+0</span></span>';
+
+      const urgencyScore = 0;
+      const feasibilityScore = 0;
+
+      const card = document.createElement('article');
+      card.className = `card ${verdict}`;
+      card.setAttribute('role', 'article');
+      card.setAttribute('aria-labelledby', `issue-title-${issue.number}`);
+      card.tabIndex = 0;
+      card.role = 'button';
+      card.setAttribute('aria-label', `Issue #${issue.number}: ${escapeHtml(issue.title)} — ${verdict} — merge proximity score ${prox.score}. Press Enter to view details.`);
+      card.innerHTML = `
+        <div class="card-header">
+          <div class="card-meta">
+            <span class="rank-badge">#${idx + 1}</span>
+            <a href="${issue.html_url}" target="_blank" class="card-number" id="issue-title-${issue.number}" rel="noopener noreferrer">#${issue.number}</a>
+            <span class="verdict-badge ${verdict}" aria-label="Triage verdict: ${verdict}">${verdict}</span>
+            <span class="merge-score ${mergeScoreClass(prox.score)}" aria-label="Merge proximity score ${prox.score}">${prox.score}</span>
+          </div>
+          <button class="chevron" aria-expanded="false" aria-controls="details-${issue.number}" style="background:none;border:none;font-size:var(--font-size-sm);color:var(--color-text-tertiary);cursor:pointer;padding:4px">▶</button>
+        </div>
+        <div class="issue-title" id="title-${issue.number}"><a href="${issue.html_url}" target="_blank" rel="noopener noreferrer">${escapeHtml(issue.title)}</a></div>
+        <div class="labels">
+          ${issue.labels.map(l => `<span class="label ${slugify(l)}" aria-label="Label: ${escapeHtml(l)}">${escapeHtml(l)}</span>`).join('')}
+        </div>
+        <div class="meta">
+          <span><strong>Author:</strong> ${issue.author || '—'}</span>
+          <span><strong>Updated:</strong> ${new Date(issue.updated_at).toLocaleDateString()}</span>
+          ${t ? `<span><strong>Est:</strong> ${t.estimated_hours}h</span>` : ''}
+          ${prox.factors.length ? `<span><strong>Factors:</strong> ${prox.factors.slice(0,3).join(', ')}</span>` : ''}
+        </div>
+        <div class="proximity ${prox.level}" aria-label="Resolution proximity: ${prox.text}">${prox.text}</div>
+
+        <div class="issue-details" id="details-${issue.number}" style="display:none">
+          <div class="issue-header" onclick="toggleIssueDetail(this)" role="button" tabindex="0" aria-expanded="false" aria-controls="details-body-${issue.number}" style="cursor:pointer; display:flex; justify-content:space-between; align-items:center;">
+            <span>Issue #${issue.number} scoring breakdown</span>
+            <span class="chevron" style="font-size:var(--font-size-sm);color:var(--color-text-tertiary)">▶</span>
+          </div>
+          <div class="issue-details-body" id="details-body-${issue.number}" style="display:none">
+            <div class="score-section">
+              <div class="score-title">Urgency</div>
+              ${urgencyHtml}
+            </div>
+            <div class="score-section">
+              <div class="score-title">Feasibility</div>
+              ${feasibilityHtml}
+            </div>
+            <div class="score-item">
+              <span class="score-name">Total merge proximity</span>
+              <span class="score-value">${prox.score}</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="prs-section">
+          <div class="prs-header">
+            <span>Linked PRs (${prs.length})</span>
+            <span style="font-weight:400;font-size:var(--font-size-sm)">Ranked by compliance score</span>
+          </div>
+          <div class="pr-list">
+            ${prs.map(p => {
+              const comp = p.compliance || { score: 0, factors: [] };
+              const additions = p.additions || 0;
+              const deletions = p.deletions || 0;
+              const changedFiles = p.changed_files || 0;
+              const reviewCount = p.reviews ? (Array.isArray(p.reviews) ? p.reviews.length : 0) : 0;
+              const comments = p.comments || 0;
+              const state = p.state || 'unknown';
+              // Compute review state breakdown for card-level detail
+              const reviewsList = p.reviews ? (Array.isArray(p.reviews) ? p.reviews : []) : [];
+              const approvedCount = reviewsList.filter(r => typeof r === 'object' && r && String(r.state || '').toUpperCase() === 'APPROVED').length;
+              const commentedCount = reviewsList.filter(r => typeof r === 'object' && r && String(r.state || '').toUpperCase() === 'COMMENTED').length;
+              const changesReqCount = reviewsList.filter(r => typeof r === 'object' && r && String(r.state || '').toUpperCase() === 'REQUEST_CHANGES').length;
+              const statePass = state === 'open' || state === 'merged';
+              const diffPass = (additions + deletions) < 500;
+              const reviewPass = reviewCount > 0;
+              const issueRefPass = /close|fix|resolve/i.test(p.body || '');
+              return `
+              <div class="pr-item" role="button" tabindex="0" aria-label="PR #${p.pr_number || p.number}: ${escapeHtml(p.pr_title || p.title)} — ${state} — compliance score ${comp.score} — ${reviewCount} review(s), ${comments} comment(s). Press Enter to expand." onclick="event.stopPropagation(); togglePrDetail(this)" data-pr='${JSON.stringify(p).replace(/'/g, '&#39;').replace(/"/g, '&quot;')}' style="cursor:pointer">
+                <button class="chevron" aria-expanded="false" style="background:none;border:none;font-size:var(--font-size-sm);color:var(--color-text-tertiary);cursor:pointer;padding:4px">▶</button>
+                <a href="${p.html_url}" target="_blank" class="pr-number" rel="noopener noreferrer">#${p.pr_number || p.number}</a>
+                <span class="pr-title">${escapeHtml(p.pr_title || p.title)}</span>
+                <span class="pr-state ${state}" aria-label="PR state: ${state}">${state}</span>
+                <span class="pr-compliance ${mergeScoreClass(comp.score)}" aria-label="Compliance score ${comp.score}">${comp.score}</span>
+                ${reviewCount > 0 ? `<span class="pr-meta-badge" aria-label="${reviewCount} reviews: ${approvedCount} approved, ${commentedCount} commented, ${changesReqCount} changes requested" title="${approvedCount}✓ ${commentedCount}● ${changesReqCount}✗">R${reviewCount}</span>` : ''}
+                ${comments > 0 ? `<span class="pr-meta-badge" aria-label="${comments} comments" title="${comments} discussion comments">C${comments}</span>` : ''}
+              </div>
+              <div class="pr-details" style="display:none">
+                <h3>PR #${p.pr_number || p.number} details</h3>
+                ${p.author ? `<div class="detail-row"><span class="detail-label">Author</span><span class="detail-value">${escapeHtml(p.author)}</span></div>` : ''}
+                ${reviewCount > 0 ? `<div class="detail-row"><span class="detail-label">Reviews</span><span class="detail-value">${reviewCount} (${approvedCount}✓ approved, ${commentedCount}● commented, ${changesReqCount}✗ changes requested)</span></div>` : ''}
+                ${comments > 0 ? `<div class="detail-row"><span class="detail-label">Comments</span><span class="detail-value">${comments}</span></div>` : ''}
+                ${(additions > 0 || deletions > 0) ? `<div class="detail-row"><span class="detail-label">Additions / Deletions</span><span class="detail-value">${additions}+/${deletions}-</span></div>` : ''}
+                ${changedFiles > 0 ? `<div class="detail-row"><span class="detail-label">Changed files</span><span class="detail-value">${changedFiles}</span></div>` : ''}
+                ${p.link_type ? `<div class="detail-row"><span class="detail-label">Link type</span><span class="detail-value">${escapeHtml(p.link_type)}</span></div>` : ''}
+                <div class="detail-row"><span class="detail-label">Link to GitHub</span><span class="detail-value"><a href="${p.html_url}" target="_blank" rel="noopener noreferrer" style="color:var(--color-link)">View PR &rarr;</a></span></div>
+                ${p.body ? `<div class="body-section"><div class="body-title">Description</div><div class="issue-body">${renderMarkdown(p.body)}</div></div>` : ''}
+                <div class="ranking-section">
+                  <div class="ranking-title">Ranking breakdown</div>
+                  <div class="ranking-item ${statePass ? 'pass' : 'fail'}"><span class="ranking-name">Open state</span><span class="ranking-badge ${statePass ? 'pass' : 'fail'}" aria-label="${statePass ? 'Pass' : 'Fail'}">${statePass ? 'PASS' : 'FAIL'}</span><span class="ranking-value">${state}</span></div>
+                  <div class="ranking-item ${issueRefPass ? 'pass' : 'fail'}"><span class="ranking-name">References issue</span><span class="ranking-badge ${issueRefPass ? 'pass' : 'fail'}" aria-label="${issueRefPass ? 'Pass' : 'Fail'}">${issueRefPass ? 'PASS' : 'FAIL'}</span><span class="ranking-value">${issueRefPass ? 'Yes' : 'No'}</span></div>
+                  <div class="ranking-item ${reviewPass ? 'pass' : 'fail'}"><span class="ranking-name">Has reviews</span><span class="ranking-badge ${reviewPass ? 'pass' : 'fail'}" aria-label="${reviewPass ? 'Pass' : 'Fail'}">${reviewPass ? 'PASS' : 'FAIL'}</span><span class="ranking-value">${reviewCount}</span></div>
+                  <div class="ranking-item ${diffPass ? 'pass' : 'fail'}"><span class="ranking-name">Diff size &lt;500 lines</span><span class="ranking-badge ${diffPass ? 'pass' : 'fail'}" aria-label="${diffPass ? 'Pass' : 'Fail'}">${diffPass ? 'PASS' : 'FAIL'}</span><span class="ranking-value">${additions + deletions} lines</span></div>
+                  <div class="ranking-item"><span class="ranking-name">Compliance score</span><span class="ranking-badge" style="background:#eaecef;color:#24292e">${comp.score}</span><span class="ranking-value">${comp.factors.join(', ') || '—'}</span></div>
+                </div>
+              </div>
+            `;
+            }).join('') || '<span style="font-size:var(--font-size-sm);color:var(--color-text-tertiary)">None</span>'}
+          </div>
+        </div>
+      `;
+
+      card.onclick = (e) => {
+        if (e.target.tagName === 'A' || e.target.tagName === 'BUTTON') return;
+        openModal(issue, prs, t, prox);
+      };
+      card.onkeydown = (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          openModal(issue, prs, t, prox);
+        }
+      };
+
+      grid.appendChild(card);
+    });
+  }
+
+  function toggleIssueDetail(el) {
+    const details = el.nextElementSibling;
+    if (!details || !details.classList.contains('issue-details-body')) return;
+    const isExpanded = details.style.display === 'block';
+    details.style.display = isExpanded ? 'none' : 'block';
+    const chevron = el.querySelector('.chevron');
+    if (chevron) chevron.textContent = isExpanded ? '▶' : '▼';
+    el.setAttribute('aria-expanded', !isExpanded);
+  }
+
+  function togglePrDetail(el) {
+    const details = el.nextElementSibling;
+    if (!details || !details.classList.contains('pr-details')) return;
+    const isExpanded = details.style.display === 'block';
+    details.style.display = isExpanded ? 'none' : 'block';
+    const chevron = el.querySelector('.chevron');
+    if (chevron) chevron.textContent = isExpanded ? '▶' : '▼';
+    el.setAttribute('aria-expanded', !isExpanded);
+  }
+
+  function openModal(issue, prs, t, prox) {
+    const body = document.getElementById('modal-body');
+    const modal = document.getElementById('modal');
+    const title = document.getElementById('modal-title');
+    title.textContent = `Issue #${issue.number}: ${issue.title}`;
+    body.innerHTML = `
+      <h2 id="modal-title">Issue #${issue.number}: ${escapeHtml(issue.title)}</h2>
+      <div style="font-size:var(--font-size-sm);color:var(--color-text-secondary);margin-bottom:16px;display:flex;flex-wrap:wrap;gap:12px">
+        <a href="${issue.html_url}" target="_blank" rel="noopener noreferrer" style="color:var(--color-link)">View on GitHub</a>
+        <span>by ${issue.author || '—'}</span>
+        <span>${new Date(issue.updated_at).toLocaleDateString()}</span>
+        <span>Labels: ${issue.labels.join(', ') || 'none'}</span>
+      </div>
+      ${t ? `<div style="margin-bottom:16px"><strong>Verdict:</strong> <span style="color:${verdictColor(t.verdict)};font-weight:600">${t.verdict}</span> &bull; <strong>Confidence:</strong> ${t.confidence} &bull; <strong>Est:</strong> ${t.estimated_hours}h &bull; <strong>Complexity:</strong> ${t.complexity}<br><strong>Reason:</strong> ${escapeHtml(t.reason)}</div>` : ''}
+      <div style="margin-bottom:16px"><strong>Resolution proximity:</strong> <span class="proximity ${prox.level}">${prox.text}</span></div>
+      <div style="margin-bottom:16px"><strong>Body:</strong></div>
+      <div class="issue-body">${renderMarkdown(issue.body) || '_No body_'}</div>
+      <div style="margin-top:20px"><strong>Linked PRs (${prs.length}):</strong></div>
+      <div style="margin-bottom:16px">
+        ${prs.map(p => {
+          const comp = p.compliance || { score: 0, factors: [] };
+          return `
+          <div style="padding:12px;border:1px solid var(--color-border);border-radius:var(--radius-sm);margin-bottom:12px;background:var(--color-neutral-bg)">
+            <div style="font-weight:600;display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+              <a href="${p.html_url}" target="_blank" rel="noopener noreferrer" style="color:var(--color-link)">#${p.pr_number || p.number}</a>: ${escapeHtml(p.pr_title || p.title)}
+              <span class="pr-compliance ${mergeScoreClass(comp.score)}" aria-label="Compliance score ${comp.score}">${comp.score}</span>
+            </div>
+            <div style="font-size:var(--font-size-sm);color:var(--color-text-secondary)">State: ${p.state} &bull; ${p.additions || 0}+/${p.deletions || 0}- &bull; ${p.changed_files || 0} files &bull; ${p.comments || 0} comments</div>
+            ${comp.factors.length ? `<div style="font-size:0.7rem;color:var(--color-text-tertiary);margin-top:6px">${comp.factors.join(', ')}</div>` : ''}
+            ${p.body ? `<div style="font-size:var(--font-size-sm);color:var(--color-text-primary);margin-top:8px">${renderMarkdown(p.body).slice(0, 500)}${renderMarkdown(p.body).length > 500 ? '…' : ''}</div>` : ''}
+          </div>
+          `;
+        }).join('') || '<em>None</em>'}
+      </div>
+      ${t && t.prerequisites.length ? `<div><strong>Prerequisites:</strong> <ul>${t.prerequisites.map(p => `<li>${escapeHtml(p)}</li>`).join('')}</ul></div>` : ''}
+    `;
+    modal.classList.add('open');
+    setTimeout(() => title.focus(), 100);
+  }
+
+  function closeModal() {
+    document.getElementById('modal').classList.remove('open');
+  }
+
+  document.getElementById('search').addEventListener('input', render);
+  document.getElementById('sort-order').addEventListener('change', render);
+  window.addEventListener('click', (e) => { if (e.target === document.getElementById('modal')) closeModal(); });
+  window.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeModal(); });
+
+  loadData();
+  </script>
+</body>
+</html>
