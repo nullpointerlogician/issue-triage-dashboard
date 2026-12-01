@@ -29,7 +29,7 @@ Format per entry:
 
 **Status:** done
 
-**Distill:** no
+**Distill:** yes
 
 ---
 
@@ -53,7 +53,7 @@ Format per entry:
 
 **Status:** done
 
-**Distill:** no
+**Distill:** yes
 
 ---
 
@@ -73,7 +73,7 @@ Format per entry:
 
 **Status:** done
 
-**Distill:** no
+**Distill:** yes
 
 ---
 
@@ -96,7 +96,7 @@ Format per entry:
 
 **Status:** done
 
-**Distill:** no
+**Distill:** yes
 
 ---
 
@@ -119,7 +119,7 @@ Format per entry:
 
 **Status:** done
 
-**Distill:** no
+**Distill:** yes
 
 ---
 
@@ -140,7 +140,7 @@ Format per entry:
 
 **Status:** done
 
-**Distill:** no
+**Distill:** yes
 
 ---
 
@@ -164,7 +164,7 @@ Format per entry:
 
 **Status:** done
 
-**Distill:** no
+**Distill:** yes
 
 ---
 
@@ -188,7 +188,7 @@ Format per entry:
 
 **Status:** done
 
-**Distill:** no
+**Distill:** yes
 
 ---
 
@@ -211,7 +211,7 @@ Format per entry:
 
 **Status:** done
 
-**Distill:** no
+**Distill:** yes
 
 ---
 
@@ -235,7 +235,7 @@ Format per entry:
 
 **Status:** done
 
-**Distill:** no
+**Distill:** yes
 
 ---
 
@@ -262,7 +262,7 @@ Format per entry:
 
 **Status:** done
 
-**Distill:** no
+**Distill:** yes
 
 ---
 
@@ -287,7 +287,7 @@ Format per entry:
 
 **Status:** done
 
-**Distill:** no
+**Distill:** yes
 
 ---
 
@@ -309,7 +309,7 @@ Format per entry:
 
 **Status:** done
 
-**Distill:** no
+**Distill:** yes
 
 ---
 
@@ -330,7 +330,7 @@ Format per entry:
 
 **Status:** done
 
-**Distill:** no
+**Distill:** yes
 
 ---
 
@@ -350,7 +350,7 @@ Format per entry:
 
 **Status:** done
 
-**Distill:** no
+**Distill:** yes
 
 ---
 
@@ -370,7 +370,7 @@ Format per entry:
 
 **Status:** done
 
-**Distill:** no
+**Distill:** yes
 
 ---
 
@@ -390,7 +390,7 @@ Format per entry:
 
 **Status:** done
 
-**Distill:** no
+**Distill:** yes
 
 ---
 
@@ -411,7 +411,7 @@ Format per entry:
 
 **Status:** done
 
-**Distill:** no
+**Distill:** yes
 
 ---
 
@@ -434,7 +434,7 @@ Format per entry:
 
 **Status:** done
 
-**Distill:** no
+**Distill:** yes
 
 ---
 
@@ -458,4 +458,4 @@ Format per entry:
 
 **Status:** in-progress (waiting for CI/CD redeploy)
 
-**Distill:** no
+**Distill:** yes
