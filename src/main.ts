@@ -4,6 +4,7 @@ import { createIssueCard } from './components/IssueCard';
 import { createPRCard } from './components/PRCard';
 import { escapeHtml } from './utils/escapeHtml';
 import { renderMarkdown } from './utils/renderMarkdown';
+import './styles.css';
 
 let allIssues: Issue[] = [];
 let linksByIssue: Map<number, IssuePRLink[]> = new Map();
