@@ -94,6 +94,24 @@ function render(): void {
   const statTotal = document.getElementById('stat-total');
   if (statTotal) statTotal.textContent = String(allIssues.length);
 
+  const statAvailable = document.getElementById('stat-available');
+  const statBlocked = document.getElementById('stat-blocked');
+  const statFilteredEl = document.getElementById('stat-filtered');
+  const statNotAvailable = document.getElementById('stat-not-available');
+  let availCount = 0, blockedCount = 0, filteredCount = 0, notAvailCount = 0;
+  allIssues.forEach(issue => {
+    const t = triageByIssue.get(issue.number);
+    const v = t ? t.verdict : 'not-available';
+    if (v === 'available') availCount++;
+    else if (v === 'blocked') blockedCount++;
+    else if (v === 'filtered') filteredCount++;
+    else notAvailCount++;
+  });
+  if (statAvailable) statAvailable.textContent = String(availCount);
+  if (statBlocked) statBlocked.textContent = String(blockedCount);
+  if (statFilteredEl) statFilteredEl.textContent = String(filteredCount);
+  if (statNotAvailable) statNotAvailable.textContent = String(notAvailCount);
+
   const grid = document.getElementById('grid');
   const noResults = document.getElementById('no-results');
   grid!.innerHTML = '';
