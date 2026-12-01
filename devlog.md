@@ -33,7 +33,31 @@ Format per entry:
 
 ---
 
-## 2026-12-01 — Responsive design for mobile and small screens (done)
+## 2026-12-01 — Progress-based color gradient for scores (done)
+
+**Decision:** Replace discrete color classes (high/medium/low/none) with a continuous red→yellow→green HSL gradient based on score, applied consistently across all score badges.
+
+**Inputs:** `src/main.ts` (progressColor function + proximity/merge-score/compliance badges), `src/components/IssueCard.ts` (merge-score badge + local progressColor), `src/components/PRCard.ts` (pr-compliance badge + ranking-badge + local progressColor), `npm run build`, `npm run test`.
+
+**Outputs:**
+- `src/main.ts:60-64` — added `progressColor(score)` returning `hsl(hue, 70%, 45%)` where hue interpolates 0°(red)→60°(yellow)→120°(green) across score 0→100
+- `src/main.ts` — proximity badge and merge-score badge use inline `background:progressColor(score);color:white`
+- `src/main.ts` — modal pr-compliance badge uses inline progressColor
+- `src/components/IssueCard.ts` — merge-score badge uses inline progressColor; added local progressColor
+- `src/components/PRCard.ts` — pr-compliance badge and ranking-badge use inline progressColor; added local progressColor
+- Commit `d8ccfda` on `main`, pushed to `origin/main`
+
+**Reasoning:** Discrete color classes (green/orange/gray) don't communicate progress granularity. A continuous gradient from red (0, no progress) through yellow (50, middle) to green (100, close to merge) makes it instantly scannable which issues and PRs are closest to resolution. Applied consistently to proximity scores, merge scores, and compliance scores everywhere they appear.
+
+**Verification:** `npm run test` — 60/60 pass; `npm run build` — succeeds.
+
+**Deployment status:** Pushed to `origin/main`; GitHub Actions CI/CD pipeline will rebuild and redeploy.
+
+**Status:** done
+
+**Distill:** no
+
+---
 
 **Decision:** Add responsive CSS breakpoints so the dashboard and popup modal work on mobile devices and small screens.
 
