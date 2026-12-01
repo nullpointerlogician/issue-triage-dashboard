@@ -33,7 +33,31 @@ Format per entry:
 
 ---
 
-## 2026-12-01 — Coordinated tag colors + PR score gradient (done)
+## 2026-12-01 — Card background score gradient + list view PR dropdown fix (done)
+
+**Decision:** Apply progress score gradient to card background (subtle tint), not score numbers. Fix list view where PR card chevrons were pushed off-screen by overly broad CSS selector.
+
+**Inputs:** `src/main.ts` (progressHue + card background tint), `src/styles.css` (scope chevron to card-header, pr-item width), `npm run build`, `npm run test`.
+
+**Outputs:**
+- `src/main.ts:60-69` — added `progressHue(score)` and `progressColor(score)` functions
+- `src/main.ts:235` — card gets `backgroundColor: hsla(hue, 35%, 96%)` based on proximity score
+- `src/styles.css:580` — `.view-list .card-header .chevron` (scoped, was `.view-list .chevron` catching PR chevrons)
+- `src/styles.css:617` — `.view-list .pr-item { width: 100%; box-sizing: border-box; }`
+- Removed redundant mobile breakpoint `.view-list .pr-item` rule
+- Commit `6c4c49b` on `main`, pushed to `origin/main`
+
+**Reasoning:** The card background tint (very light, 35% saturation, 96% lightness) gives an instant visual cue of proximity without overwhelming the UI. Score numbers remain plain text. The list view bug was caused by `.view-list .chevron { order: 3; margin-left: auto; }` matching PR card chevrons too, pushing them to the far right. Scoping to `.card-header .chevron` fixes it.
+
+**Verification:** `npm run test` — 60/60 pass; `npm run build` — succeeds; CSS asset 11.22 kB.
+
+**Deployment status:** Pushed to `origin/main`; GitHub Actions CI/CD pipeline will rebuild and redeploy.
+
+**Status:** done
+
+**Distill:** no
+
+---
 
 **Decision:** Add color back at two specific, meaningful locations only — keeping card backgrounds white and avoiding visual noise:
 
