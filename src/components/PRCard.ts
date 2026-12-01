@@ -65,20 +65,20 @@ export function createPRCard(pr: IssuePRLink, onExpand: (prDetail: PRDetail | nu
   card.addEventListener('click', (e) => {
     e.stopPropagation();
     if (e.target.tagName === 'A') return;
-    togglePRDetail(card, details, pr.pr_number, onExpand);
+    togglePRDetail(card, details, pr.pr_number, comp, onExpand);
   });
 
   card.addEventListener('keydown', (e) => {
     if (e.key === 'Enter' || e.key === ' ') {
       e.preventDefault();
-      togglePRDetail(card, details, pr.pr_number, onExpand);
+      togglePRDetail(card, details, pr.pr_number, comp, onExpand);
     }
   });
 
   return card;
 }
 
-async function togglePRDetail(card: HTMLElement, details: HTMLElement, prNumber: number, onExpand: (pr: PRDetail | null) => void): Promise<void> {
+async function togglePRDetail(card: HTMLElement, details: HTMLElement, prNumber: number, comp: { score: number; factors: string[] }, onExpand: (pr: PRDetail | null) => void): Promise<void> {
   const isExpanded = details.style.display === 'block';
   if (isExpanded) {
     details.style.display = 'none';
@@ -121,7 +121,7 @@ async function togglePRDetail(card: HTMLElement, details: HTMLElement, prNumber:
       ${prDetail.body ? `<div class="body-section"><div class="body-title">Description</div><div class="issue-body">${renderMarkdown(prDetail.body)}</div></div>` : ''}
       <div class="ranking-section">
         <div class="ranking-title">Ranking breakdown</div>
-        <div class="ranking-item"><span class="ranking-name">Compliance score</span><span class="ranking-badge" style="background:var(--color-neutral-bg);color:var(--color-text-secondary)">—</span><span class="ranking-value">—</span></div>
+        <div class="ranking-item"><span class="ranking-name">Compliance score</span><span class="ranking-badge" style="background:${progressColor(comp.score)};color:white">${comp.score}</span><span class="ranking-value">${comp.factors.join(', ') || '—'}</span></div>
       </div>
     `;
     contentEl.style.display = 'block';
