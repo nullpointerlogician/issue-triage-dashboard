@@ -618,3 +618,218 @@ body {
   border-top: 1px solid var(--color-border);
   padding-top: 12px;
 }
+
+/* ===== Responsive Design ===== */
+
+@media (max-width: 768px) {
+  .container {
+    padding: 12px;
+  }
+
+  .subtitle {
+    font-size: 0.8rem;
+  }
+
+  /* Toolbar — stack vertically on small screens */
+  .toolbar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    padding: 12px;
+  }
+
+  .toolbar > .stat-chip {
+    flex-direction: row;
+    justify-content: space-between;
+    padding: 8px 12px;
+    font-size: 0.85rem;
+  }
+
+  .toolbar .view-toggle {
+    margin-left: 0;
+    order: 3;
+  }
+
+  .toolbar select,
+  .toolbar input[type="text"] {
+    width: 100%;
+    font-size: 0.9rem;
+  }
+
+  .toolbar .btn-export {
+    width: 100%;
+    margin-left: 0;
+    margin-top: 4px;
+    padding: 8px 12px;
+  }
+
+  /* Grid cards — single column on mobile */
+  .grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .card {
+    padding: 12px;
+  }
+
+  .card-header {
+    flex-direction: column;
+    gap: 6px;
+    align-items: flex-start;
+  }
+
+  .card-meta {
+    flex-direction: row;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .chevron {
+    align-self: flex-start;
+  }
+
+  .issue-title {
+    font-size: 1rem;
+    margin-bottom: 6px;
+  }
+
+  .labels {
+    gap: 4px;
+    margin-bottom: 6px;
+  }
+
+  .label {
+    font-size: 0.7rem;
+    padding: 2px 6px;
+  }
+
+  .meta {
+    flex-direction: column;
+    gap: 4px;
+    font-size: 0.8rem;
+    margin-bottom: 6px;
+  }
+
+  .meta > span {
+    display: flex;
+    gap: 6px;
+  }
+
+  .proximity {
+    font-size: 0.85rem;
+  }
+
+  /* List view — stack everything on mobile */
+  .view-list .card {
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .view-list .card-header,
+  .view-list .card-meta {
+    flex-direction: column;
+    align-items: flex-start;
+    width: 100%;
+  }
+
+  .view-list .chevron {
+    order: 0;
+    margin-left: 0;
+    align-self: flex-start;
+  }
+
+  .view-list .issue-title,
+  .view-list .labels,
+  .view-list .meta,
+  .view-list .proximity {
+    flex: 1 1 100%;
+    margin-bottom: 0;
+  }
+
+  .view-list .issue-details,
+  .view-list .prs-section {
+    width: 100%;
+    padding-top: 10px;
+  }
+
+  /* PR cards inside list — full width */
+  .view-list .pr-item {
+    width: 100%;
+  }
+
+  /* Modal — full width on mobile */
+  .modal {
+    padding: 12px;
+    align-items: flex-start;
+    justify-content: flex-start;
+  }
+
+  .modal-content {
+    max-height: 95vh;
+    overflow-y: auto;
+    margin-top: 60px;
+  }
+
+  .modal-close {
+    top: 8px;
+    right: 8px;
+    font-size: 1.5rem;
+  }
+
+  .modal-actions {
+    padding: 10px 16px;
+  }
+}
+
+@media (max-width: 480px) {
+  .toolbar {
+    gap: 8px;
+    padding: 10px;
+  }
+
+  .stat-chip {
+    font-size: 0.8rem;
+    padding: 6px 10px;
+  }
+
+  .stat-chip .val {
+    font-size: 0.85rem;
+  }
+
+  .card {
+    padding: 10px;
+  }
+
+  .rank-badge {
+    font-size: 0.7rem;
+    padding: 1px 6px;
+  }
+
+  .verdict-badge,
+  .merge-score {
+    font-size: 0.7rem;
+    padding: 1px 6px;
+  }
+
+  .issue-title {
+    font-size: 0.95rem;
+  }
+
+  .meta {
+    font-size: 0.75rem;
+  }
+
+  .pr-compliance {
+    font-size: 0.7rem;
+  }
+
+  .detail-row {
+    font-size: 0.8rem;
+    gap: 6px;
+  }
+
+  .detail-label {
+    min-width: 100px;
+  }
+}
