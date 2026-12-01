@@ -33,7 +33,29 @@ Format per entry:
 
 ---
 
-## 2026-12-01 — Compliance factors broken out on separate lines (done)
+## 2026-12-01 — Expanded PR detail shows achieved + missing compliance factors (done)
+
+**Decision:** Expanded PR detail ranking breakdown now shows both achieved factors (✓) and missing factors (✗), moved to the top of the expanded view for immediate visibility.
+
+**Inputs:** `src/components/PRCard.ts` (togglePRDetail + ranking section), `src/main.ts` (createPRCard call), `npm run build`, `npm run test`.
+
+**Outputs:**
+- `src/components/PRCard.ts` — expanded view shows compliance badge at top, then Factors ✓ and Missing ✗ rows; detail stats (reviews/comments/changes) moved below ranking breakdown
+- `getMissingFactors()` function — infers missing factors (reviews, comments, recent activity, priority labels, small diff) from PR meta data
+- `createPRCard()` signature simplified (removed unused `onExpand` callback)
+- Commit `2eb6b12` on `main`, pushed to `origin/main`
+
+**Reasoning:** Contributors need to know not just what contributed to the score, but what they can do to improve it. Showing missing factors gives actionable next steps. Moving the ranking breakdown to the top makes it immediately visible without scrolling through body text.
+
+**Verification:** `npm run test` — 60/60 pass; `npm run build` — succeeds.
+
+**Deployment status:** Pushed to `origin/main`; GitHub Actions CI/CD pipeline will rebuild and redeploy.
+
+**Status:** done
+
+**Distill:** no
+
+---
 
 **Decision:** Fix expanded PR detail modal ranking breakdown — each compliance factor now renders on its own detail-row line instead of one comma-separated line.
 
