@@ -33,7 +33,28 @@ Format per entry:
 
 ---
 
-## 2026-12-01 — Fix PR dropdown content breaking out of card (done)
+## 2026-12-01 — Fix stat chips showing 0; add per-label tag coloring (done)
+
+**Decision:** Fix `render()` in `src/main.ts` to count verdicts across all issues and update all stat chips (Available, Blocked, Filtered, Not Available, Total Issues) — previously only `stat-total` was updated, leaving the four verdict stat chips hardcoded at `0` in `index.html`. Added GitHub-style per-label colors in `src/styles.css` for label prefixes (`type/*`, `comp/*`, `area/*`, `platform/*`, `provider/*`, `P2/P3/P4`) and verdict labels so tags show distinct colors instead of uniform gray.
+
+**Inputs:** `src/main.ts` (render stat counting), `src/styles.css` (label color rules), `npm run build`, `npm run test`.
+
+**Outputs:**
+- `src/main.ts:94-113` — added verdict counting loop updating all five stat chips
+- `src/styles.css` — added ~30 label color rules (`.label.type-bug`, `.label.comp-agent`, `.area-auth`, `.platform-slack`, `.provider-anthropic`, `.P2`, `.available`, `.blocked`, `.filtered`, `.not-available`, etc.)
+- Commit `2756712` on `main`, pushed to `origin/main`
+
+**Reasoning:** The stat chips were "legacy" dead UI — always showing 0 because `render()` never populated them. Counting actual verdicts makes them useful. Labels all looked identical (gray); adding per-prefix coloring makes the dashboard scannable at a glance, matching GitHub's label convention.
+
+**Verification:** `npm run test` — 60/60 pass; `npm run build` — succeeds; CSS asset generated (8.01 kB).
+
+**Deployment status:** Pushed to `origin/main`; GitHub Actions CI/CD pipeline will rebuild and redeploy.
+
+**Status:** done
+
+**Distill:** no
+
+---
 
 **Decision:** Add missing CSS for `.pr-details`, `.pr-item`, `.detail-value`, `.issue-body`, and `.pr-details-content` — expanded PR content was breaking out of card boundaries because these classes had no styling.
 
