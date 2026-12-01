@@ -59,12 +59,6 @@ function mergeScoreClass(score: number): string {
   return 'none';
 }
 
-function progressColor(score: number): string {
-  // Interpolate from red (score 0) through yellow (score 50) to green (score 100)
-  const hue = Math.round(120 * (score / 100));
-  return `hsl(${hue}, 70%, 45%)`;
-}
-
 function proximity(issue: Issue): { score: number; text: string; factors: string[] } {
   const mp = issue.merge_proximity || { score: 0, factors: [] };
   const t = triageByIssue.get(issue.number);
@@ -240,7 +234,7 @@ function render(): void {
           <span class="rank-badge\">#${idx + 1}</span>
           <a href="${escapeHtml(issue.url)}" target="_blank" class="card-number" id="issue-title-${issue.number}" rel="noopener noreferrer">#${issue.number}</a>
           <span class="verdict-badge ${verdict}" aria-label="Triage verdict: ${verdict}">${verdict}</span>
-          <span class="merge-score" style="background:${progressColor(prox.score)};color:white" aria-label="Score ${prox.score}">${prox.score}</span>
+          <span class="merge-score" aria-label="Score ${prox.score}">${prox.score}</span>
         </div>
         <button class="chevron" aria-expanded="false" aria-controls="details-${issue.number}" style="background:none;border:none;font-size:var(--font-size-sm);color:var(--color-text-tertiary);cursor:pointer;padding:4px">▶</button>
       </div>
@@ -254,7 +248,7 @@ function render(): void {
         ${t ? `<span><strong>Est:</strong> ${t.estimated_hours}h</span>` : ''}
         ${prox.factors.length ? `<span><strong>Factors:</strong> ${prox.factors.slice(0,3).join(', ')}</span>` : ''}
       </div>
-      <div class="proximity" style="background:${progressColor(prox.score)};color:white" aria-label="Resolution proximity: ${prox.text}">${prox.text}</div>
+      <div class="proximity" aria-label="Resolution proximity: ${prox.text}">${prox.text}</div>
 
       <div class="issue-details" id="details-${issue.number}" style="display:none">
         <div class="issue-header" onclick="toggleIssueDetail(this)" role="button" tabindex="0" aria-expanded="false" aria-controls="details-body-${issue.number}" style="cursor:pointer; display:flex; justify-content:space-between; align-items:center;">
@@ -438,7 +432,7 @@ async function openModal(issue: Issue, prs: IssuePRLink[], t: { verdict: string;
         <div style="padding:12px;border:1px solid var(--color-border);border-radius:var(--radius-sm);margin-bottom:12px;background:var(--color-neutral-bg)">
           <div style="font-weight:600;display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
             <a href="${escapeHtml(p.pr_html_url)}" target="_blank" rel="noopener noreferrer" style="color:var(--color-link)">#${p.pr_number}</a>: ${escapeHtml(p.pr_title)}
-            <span class="pr-compliance" style="background:${progressColor(comp.score)};color:white" aria-label="Compliance score ${comp.score}">${comp.score}</span>
+            <span class="pr-compliance" aria-label="Compliance score ${comp.score}">${comp.score}</span>
           </div>
           <div style="font-size:var(--font-size-sm);color:var(--color-text-secondary)">State: ${p.state} &bull; ${p.additions || 0}+/${p.deletions || 0}- &bull; ${p.changed_files || 0} files &bull; ${p.comments || 0} comments</div>
           ${comp.factors.length ? `<div style="font-size:0.7rem;color:var(--color-text-tertiary);margin-top:6px">${comp.factors.join(', ')}</div>` : ''}
