@@ -169,6 +169,35 @@ body {
   border: 1px solid var(--color-border);
 }
 
+/* Label colors by prefix — coordinated tag colors */
+.label.type-bug { background: #ffe3e6; color: #8a1f1f; border-color: #f9c2c7; }
+.label.type-enhancement { background: #dff0d8; color: #1a7e35; border-color: #c3e6cb; }
+.label.type-feature { background: #dff0d8; color: #1a7e35; border-color: #c3e6cb; }
+.label.comp-agent { background: #dbe9ff; color: #0969da; border-color: #bcd6f5; }
+.label.comp-cli { background: #dbe9ff; color: #0969da; border-color: #bcd6f5; }
+.label.comp-acp { background: #dbe9ff; color: #0969da; border-color: #bcd6f5; }
+.label.comp-dashboard { background: #dbe9ff; color: #0969da; border-color: #bcd6f5; }
+.label.comp-gateway { background: #dbe9ff; color: #0969da; border-color: #bcd6f5; }
+.label.comp-plugins { background: #dbe9ff; color: #0969da; border-color: #bcd6f5; }
+.label.comp-tools { background: #dbe9ff; color: #0969da; border-color: #bcd6f5; }
+.label.comp-tui { background: #dbe9ff; color: #0969da; border-color: #bcd6f5; }
+.label.comp-cron { background: #dbe9ff; color: #0969da; border-color: #bcd6f5; }
+.area-auth { background: #e6e6fa; color: #6f42c1; border-color: #d3b3e6; }
+.area-config { background: #e6e6fa; color: #6f42c1; border-color: #d3b3e6; }
+.area-profiles { background: #e6e6fa; color: #6f42c1; border-color: #d3b3e6; }
+.area-sessions { background: #e6e6fa; color: #6f42c1; border-color: #d3b3e6; }
+.platform-slack { background: #cce8f5; color: #0550ae; border-color: #a3d7f0; }
+.platform-discord { background: #cce8f5; color: #0550ae; border-color: #a3d7f0; }
+.platform-telegram { background: #cce8f5; color: #0550ae; border-color: #a3d7f0; }
+.platform-matrix { background: #cce8f5; color: #0550ae; border-color: #a3d7f0; }
+.provider-anthropic { background: #e6dcf7; color: #6f42c1; border-color: #d3b3e6; }
+.provider-openrouter { background: #e6dcf7; color: #6f42c1; border-color: #d3b3e6; }
+.provider-ollama { background: #e6dcf7; color: #6f42c1; border-color: #d3b3e6; }
+.provider-deepseek { background: #e6dcf7; color: #6f42c1; border-color: #d3b3e6; }
+.P2 { background: #fde8c8; color: #8a6d00; border-color: #f9d9a8; }
+.P3 { background: #fde8c8; color: #8a6d00; border-color: #f9d9a8; }
+.P4 { background: #fde8c8; color: #8a6d00; border-color: #f9d9a8; }
+
 .meta {
   display: flex;
   flex-direction: column;
