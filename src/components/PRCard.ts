@@ -125,8 +125,8 @@ async function togglePRDetail(card: HTMLElement, details: HTMLElement, prNumber:
       <div class="ranking-section">
         <div class="ranking-title">Ranking breakdown</div>
         <div class="ranking-item"><span class="ranking-name">Compliance score</span><span class="ranking-badge" style="background:${progressColor(comp.score)};color:white">${comp.score}</span></div>
-        ${comp.factors.length ? comp.factors.map(f => `<div class="ranking-item"><span class="ranking-name">Factor ✓</span><span class="ranking-value">${escapeHtml(f)}</span></div>`).join('') : ''}
-        ${missingFactors.length ? missingFactors.map(f => `<div class="ranking-item"><span class="ranking-name">Missing ✗</span><span class="ranking-value">${escapeHtml(f)}</span></div>`).join('') : ''}
+        ${comp.factors.length ? `<div class="ranking-item"><span class="ranking-name">Factors ✓</span><span class="ranking-value">${comp.factors.map(f => escapeHtml(f)).join(', ')}</span></div>` : ''}
+        ${missingFactors.length ? `<div class="ranking-item"><span class="ranking-name">Missing ✗</span><span class="ranking-value">${missingFactors.map(f => escapeHtml(f)).join(', ')}</span></div>` : ''}
       </div>
       ${reviewCount > 0 ? `<div class="detail-row"><span class="detail-label">Reviews</span><span class="detail-value">${reviewCount} (${approvedCount}✓ approved, ${commentedCount}● commented, ${changesReqCount}✗ changes requested)</span></div>` : ''}
       ${comments > 0 ? `<div class="detail-row"><span class="detail-label">Comments</span><span class="detail-value">${comments}</span></div>` : ''}
