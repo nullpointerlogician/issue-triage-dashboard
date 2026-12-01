@@ -30,3 +30,27 @@ Format per entry:
 **Status:** done
 
 **Distill:** no
+
+---
+
+## 2026-12-01 — Add missing CSS stylesheet; deployment pending (in-progress)
+
+**Decision:** Create `src/styles.css` and import it in `src/main.ts` so Vite bundles and injects a `<link rel=stylesheet>` into the built `index.html`. The dashboard had zero CSS — all class-based styling (`.card`, `.container`, `.toolbar`, `.stat-chip`, `.modal`, `.verdict-badge`, `.merge-score`, `.proximity`, `.label`, etc.) and CSS variables (`--color-border`, `--color-link`, `--font-size-sm`, `--radius-sm`) were undefined, leaving the page as unstyled plain text/links.
+
+**Inputs:** `src/styles.css` (new, ~7.8KB), `src/main.ts` (added `import './styles.css'`), `npm run build` (Vite v6.4.6).
+
+**Outputs:**
+- `src/styles.css` — complete stylesheet for layout, cards, toolbar, stat chips, grid, modal, PR detail panel, ranking/score sections, labels, badges
+- `src/main.ts:7` — `import './styles.css'` added
+- `dist/assets/index-zgO4cZob.css` — bundled CSS (6.29 kB)
+- `dist/index.html` — now includes `<link rel="stylesheet" crossorigin href="./assets/index-zgO4cZob.css">`
+- `dist/assets/index-DvVZsZ_F.js` — null-guarded JS (replaces deleted `index-B7t50UHg.js`)
+- Commit `0adb7e8` on `main`, pushed to `origin/main`
+
+**Reasoning:** The null-error fix alone wasn't enough — without CSS, the dashboard renders as plain HTML with no visual structure. The CSS import in `main.ts` causes Vite to generate a separate CSS asset and inject the `<link>` tag during build. Verified: build succeeds, tests pass 60/60, `dist/index.html` contains the CSS link, and the CSS file contains all key classes (`.card`, `.container`, `.grid`, `.modal`, etc.).
+
+**Deployment status:** Pushed to `origin/main` but GitHub Pages still serving the OLD build (2410 bytes, no CSS link, references deleted `index-B7t50UHg.js`). The GitHub Actions CI/CD pipeline needs to complete the redeploy. Check Actions tab at `https://github.com/nullpointerlogician/issue-triage-dashboard/actions`.
+
+**Status:** in-progress (waiting for CI/CD redeploy)
+
+**Distill:** no
