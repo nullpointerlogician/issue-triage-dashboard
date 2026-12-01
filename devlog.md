@@ -33,7 +33,28 @@ Format per entry:
 
 ---
 
-## 2026-12-01 — Fix [object HTMLDivElement] in PR cards (done)
+## 2026-12-01 — Fix modal crash when opening issue details (done)
+
+**Decision:** Remove the premature `document.getElementById('modal-title')!` lookup + `textContent` assignment in `openModal()`. The `#modal-title` element doesn't exist yet at that point — it's created inside `body.innerHTML` on the next line. Setting `textContent` on the null result threw `TypeError: Cannot set properties of null (setting 'textContent')` when clicking any issue card to open the modal.
+
+**Inputs:** `src/main.ts` (openModal function), `npm run build` (Vite v6.4.6), `npm run test` (vitest).
+
+**Outputs:**
+- `src/main.ts:310-311` — removed `const title = document.getElementById('modal-title')!;` and `title.textContent = ...` (redundant; innerHTML already sets `<h2 id="modal-title">` text)
+- `src/main.ts:344` — changed `setTimeout(() => title.focus(), 100)` to `setTimeout(() => { const t = body.querySelector('#modal-title'); if (t instanceof HTMLElement) t.focus(); }, 100)` (query after innerHTML, with instanceof guard)
+- Commit `2035fdb` on `main`, pushed to `origin/main`
+
+**Reasoning:** The `!` non-null assertion suppressed the TypeScript error but `getElementById` returned null at runtime because `#modal-title` didn't exist yet in the DOM. Since `body.innerHTML` already creates `<h2 id="modal-title">` with the correct text, the separate `textContent` assignment was entirely redundant. The focus() call was moved to after innerHTML with a proper instanceof guard.
+
+**Verification:** `npm run test` — 60/60 pass; `npm run build` — succeeds; no new LSP/typecheck errors.
+
+**Deployment status:** Pushed to `origin/main`; GitHub Actions CI/CD pipeline will rebuild and redeploy.
+
+**Status:** done
+
+**Distill:** no
+
+---
 
 **Decision:** Change `main.ts` render() to append `createPRCard()` DOM elements to the `.pr-list` container instead of interpolating them into a template literal string. `createPRCard()` returns an `HTMLElement`, and template literal interpolation coerces objects to `[object HTMLDivElement]` text.
 
