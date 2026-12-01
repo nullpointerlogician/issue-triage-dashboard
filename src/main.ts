@@ -130,7 +130,7 @@ function exportCSV(): void {
       `"${escapeHtml(issue.author || '')}"`,
       `"${issue.labels.join('; ')}"`,
       issue.updated_at,
-      issue.html_url,
+      issue.url,
       prs.map(p => `#${p.pr_number}`).join(', ')
     ];
   });
@@ -232,13 +232,13 @@ function render(): void {
       <div class="card-header">
         <div class="card-meta">
           <span class="rank-badge\">#${idx + 1}</span>
-          <a href="${escapeHtml(issue.html_url)}" target="_blank" class="card-number" id="issue-title-${issue.number}" rel="noopener noreferrer">#${issue.number}</a>
+          <a href="${escapeHtml(issue.url)}" target="_blank" class="card-number" id="issue-title-${issue.number}" rel="noopener noreferrer">#${issue.number}</a>
           <span class="verdict-badge ${verdict}" aria-label="Triage verdict: ${verdict}">${verdict}</span>
           <span class="merge-score ${mergeScoreClass(prox.score)}" aria-label="Score ${prox.score}">${prox.score}</span>
         </div>
         <button class="chevron" aria-expanded="false" aria-controls="details-${issue.number}" style="background:none;border:none;font-size:var(--font-size-sm);color:var(--color-text-tertiary);cursor:pointer;padding:4px">▶</button>
       </div>
-      <div class="issue-title" id="title-${issue.number}"><a href="${escapeHtml(issue.html_url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(issue.title)}</a></div>
+      <div class="issue-title" id="title-${issue.number}"><a href="${escapeHtml(issue.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(issue.title)}</a></div>
       <div class="labels">
         ${issue.labels.map(l => `<span class="label ${slugify(l)}" aria-label="Label: ${escapeHtml(l)}">${escapeHtml(l)}</span>`).join('')}
       </div>
@@ -414,7 +414,7 @@ async function openModal(issue: Issue, prs: IssuePRLink[], t: { verdict: string;
   body.innerHTML = `
     <h2 id="modal-title">Issue #${issue.number}: ${escapeHtml(issue.title)}</h2>
     <div style="font-size:var(--font-size-sm);color:var(--color-text-secondary);margin-bottom:16px;display:flex;flex-wrap:wrap;gap:12px">
-      <a href="${escapeHtml(issue.html_url)}" target="_blank" rel="noopener noreferrer" style="color:var(--color-link)">View on GitHub</a>
+      <a href="${escapeHtml(issue.url)}" target="_blank" rel="noopener noreferrer" style="color:var(--color-link)">View on GitHub</a>
       <span>by ${escapeHtml(issue.author || '—')}</span>
       <span>${new Date(issue.updated_at).toLocaleDateString()}</span>
       <span>Labels: ${issue.labels.join(', ') || 'none'}</span>
@@ -425,7 +425,7 @@ async function openModal(issue: Issue, prs: IssuePRLink[], t: { verdict: string;
     <div class="issue-body">${renderMarkdown(issue.body) || '_No body_'}</div>
     <div style="margin-top:20px"><strong>Linked PRs (${prs.length}):</strong></div>
     <div style="margin-bottom:16px">
-      ${await Promise.all(prs.map(async (p) => {
+      ${(await Promise.all(prs.map(async (p) => {
         const comp = p.compliance || { score: 0, factors: [] };
         const prDetail = await fetchPrDetails(p.pr_number);
         return `
@@ -439,7 +439,7 @@ async function openModal(issue: Issue, prs: IssuePRLink[], t: { verdict: string;
           ${prDetail && prDetail.body ? `<div style="font-size:var(--font-size-sm);color:var(--color-text-primary);margin-top:8px">${renderMarkdown(prDetail.body).slice(0, 500)}${renderMarkdown(prDetail.body).length > 500 ? '…' : ''}</div>` : ''}
         </div>
         `;
-      })).join('') || '<em>None</em>'}
+      }))).join('') || '<em>None</em>'}
     </div>
     ${t && t.prerequisites.length ? `<div><strong>Prerequisites:</strong> <ul>${t.prerequisites.map(p => `<li>${escapeHtml(p)}</li>`).join('')}</ul></div>` : ''}
   `;
