@@ -57,13 +57,6 @@ export function createIssueCard(issue: Issue, rank: number, onClick: (issue: Iss
   return card;
 }
 
-function mergeScoreClass(score: number): string {
-  if (score >= 60) return 'high';
-  if (score >= 30) return 'medium';
-  if (score > 0) return 'low';
-  return 'none';
-}
-
 function slugify(s: string): string {
   return s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 }

@@ -39,8 +39,16 @@
       </select>
     </div>
 
+    <div id="loading" class="loading">Loading issues…</div>
+
     <div id="grid" class="grid view-grid"></div>
     <div id="no-results" class="no-results" style="display:none">No issues match your filters.</div>
+
+    <div id="pagination" class="pagination" style="display:none">
+      <button id="btn-prev" class="btn-page">&lt; Prev</button>
+      <span id="page-info" class="page-info"></span>
+      <button id="btn-next" class="btn-page">Next &gt;</button>
+    </div>
   </div>
 
   <!-- Issue detail modal -->

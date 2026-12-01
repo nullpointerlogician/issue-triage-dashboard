@@ -12,9 +12,16 @@ let triageByIssue: Map<number, { verdict: string; estimated_hours: number | null
 let prDetailsCache: Map<number, any> = new Map();
 let currentFilterVerdict = '';
 let currentView = 'grid'; // 'grid' | 'list'
+let currentPage = 1;
+const PAGE_SIZE = 20;
+let searchDebounceTimer: ReturnType<typeof setTimeout> | null = null;
 
 async function loadData(): Promise<void> {
   try {
+    const loadingEl = document.getElementById('loading');
+    if (loadingEl) loadingEl.style.display = 'block';
+    const grid = document.getElementById('grid');
+    if (grid) grid.innerHTML = '';
     const data = await fetchDashboardData();
     allIssues = data.issues;
     triageByIssue = new Map(Object.entries(data.triage).map(([k, v]) => [parseInt(k), v]));
@@ -25,11 +32,15 @@ async function loadData(): Promise<void> {
       linksByIssue.get(l.issue_number)!.push(l);
     });
 
+    currentPage = 1;
     render();
   } catch (err) {
     const grid = document.getElementById('grid');
     if (grid) grid.innerHTML = '<div class="no-results" role="alert" aria-label="Load error">Unable to load dashboard data. Please refresh the page.</div>';
     console.error(err);
+  } finally {
+    const loadingEl = document.getElementById('loading');
+    if (loadingEl) loadingEl.style.display = 'none';
   }
 }
 
@@ -50,13 +61,6 @@ async function fetchPrDetails(prNumber: number): Promise<any | null> {
 function verdictColor(v: string): string {
   const c: Record<string, string> = { available: '#1a7e35', blocked: '#8b1616', filtered: '#8a6d00', 'not-available': '#6e7781', 'already-fixed': '#6e7781' };
   return c[v] || '#6e7781';
-}
-
-function mergeScoreClass(score: number): string {
-  if (score >= 60) return 'high';
-  if (score >= 30) return 'medium';
-  if (score > 0) return 'low';
-  return 'none';
 }
 
 function proximity(issue: Issue): { score: number; text: string; factors: string[] } {
@@ -174,6 +178,11 @@ function render(): void {
     return haystack.includes(search);
   });
 
+  // Pagination
+  currentPage = Math.max(1, Math.min(currentPage, Math.ceil(filtered.length / PAGE_SIZE) || 1));
+  const pageStart = (currentPage - 1) * PAGE_SIZE;
+  const pageItems = filtered.slice(pageStart, pageStart + PAGE_SIZE);
+
   const statTotal = document.getElementById('stat-total');
   if (statTotal) statTotal.textContent = String(allIssues.length);
 
@@ -207,7 +216,7 @@ function render(): void {
   }
   noResults!.style.display = 'none';
 
-  filtered.forEach((issue, idx) => {
+  pageItems.forEach((issue, idx) => {
     const t = triageByIssue.get(issue.number);
     const verdict = t ? t.verdict : 'not-available';
     const prox = proximity(issue);
@@ -231,7 +240,7 @@ function render(): void {
     card.innerHTML = `
       <div class="card-header">
         <div class="card-meta">
-          <span class="rank-badge\">#${idx + 1}</span>
+          <span class="rank-badge">${pageStart + idx + 1}</span>
           <a href="${escapeHtml(issue.url)}" target="_blank" class="card-number" id="issue-title-${issue.number}" rel="noopener noreferrer">#${issue.number}</a>
           <span class="verdict-badge ${verdict}" aria-label="Triage verdict: ${verdict}">${verdict}</span>
           <span class="merge-score" aria-label="Score ${prox.score}">${prox.score}</span>
@@ -291,6 +300,19 @@ function render(): void {
       });
     }
   });
+
+  // Pagination controls
+  const paginationEl = document.getElementById('pagination');
+  const pageInfoEl = document.getElementById('page-info');
+  const totalPages = Math.ceil(filtered.length / PAGE_SIZE) || 1;
+  if (paginationEl) {
+    paginationEl.style.display = filtered.length > PAGE_SIZE ? 'flex' : 'none';
+    if (pageInfoEl) pageInfoEl.textContent = `Page ${currentPage} of ${totalPages}`;
+  }
+  const btnPrev = document.getElementById('btn-prev');
+  const btnNext = document.getElementById('btn-next');
+  if (btnPrev) (btnPrev as HTMLButtonElement).disabled = currentPage <= 1;
+  if (btnNext) (btnNext as HTMLButtonElement).disabled = currentPage >= totalPages;
 }
 
 function buildUrgencyHtml(issue: Issue, t: any): string {
@@ -453,7 +475,13 @@ function closeModal(): void {
 }
 
 const searchEl = document.getElementById('search');
-if (searchEl) searchEl.addEventListener('input', render);
+if (searchEl) searchEl.addEventListener('input', () => {
+  if (searchDebounceTimer) clearTimeout(searchDebounceTimer);
+  searchDebounceTimer = setTimeout(() => {
+    currentPage = 1;
+    render();
+  }, 300);
+});
 
 const sortEl = document.getElementById('sort-order');
 if (sortEl) sortEl.addEventListener('change', render);
@@ -495,6 +523,18 @@ const closeBtn = document.getElementById('modal-close');
 if (closeBtn) closeBtn.addEventListener('click', closeModal);
 const modalBtnClose = document.getElementById('modal-btn-close');
 if (modalBtnClose) modalBtnClose.addEventListener('click', closeModal);
+
+// Pagination button listeners
+const btnPrev = document.getElementById('btn-prev');
+const btnNext = document.getElementById('btn-next');
+if (btnPrev) btnPrev.addEventListener('click', () => {
+  currentPage = Math.max(1, currentPage - 1);
+  render();
+});
+if (btnNext) btnNext.addEventListener('click', () => {
+  currentPage = currentPage + 1;
+  render();
+});
 
 applyViewToggle();
 loadData();

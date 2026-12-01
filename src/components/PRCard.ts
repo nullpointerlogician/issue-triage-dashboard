@@ -106,10 +106,9 @@ async function togglePRDetail(card: HTMLElement, details: HTMLElement, prNumber:
     const changedFiles = prDetail.changed_files || 0;
 
     const reviewsList = reviews || [];
-    const approvedCount = reviewsList.filter(r => r.author && r.author.login && String(r.state || '').toUpperCase() === 'APPROVED').length;
-    const commentedCount = reviewsList.filter(r => r.author && r.author.login && String(r.state || '').toUpperCase() === 'COMMENTED').length;
-    const changesReqCount = reviewsList.filter(r => r.author && r.author.login && String(r.state || '').toUpperCase() === 'REQUEST_CHANGES').length;
-    const comp: { score: number; factors: string[] } = { score: 0, factors: [] };
+    const approvedCount = reviewsList.filter((r: { author: { login: string } | null; state: string }) => r.author && r.author.login && String(r.state || '').toUpperCase() === 'APPROVED').length;
+    const commentedCount = reviewsList.filter((r: { author: { login: string } | null; state: string }) => r.author && r.author.login && String(r.state || '').toUpperCase() === 'COMMENTED').length;
+    const changesReqCount = reviewsList.filter((r: { author: { login: string } | null; state: string }) => r.author && r.author.login && String(r.state || '').toUpperCase() === 'REQUEST_CHANGES').length;
 
     contentEl.innerHTML = `
       <h3>PR #${prDetail.number} details</h3>
@@ -122,7 +121,7 @@ async function togglePRDetail(card: HTMLElement, details: HTMLElement, prNumber:
       ${prDetail.body ? `<div class="body-section"><div class="body-title">Description</div><div class="issue-body">${renderMarkdown(prDetail.body)}</div></div>` : ''}
       <div class="ranking-section">
         <div class="ranking-title">Ranking breakdown</div>
-        <div class="ranking-item"><span class="ranking-name">Compliance score</span><span class="ranking-badge" style="background:${progressColor(comp.score)};color:white">${comp.score}</span><span class="ranking-value">${comp.factors.join(', ') || '—'}</span></div>
+        <div class="ranking-item"><span class="ranking-name">Compliance score</span><span class="ranking-badge" style="background:var(--color-neutral-bg);color:var(--color-text-secondary)">—</span><span class="ranking-value">—</span></div>
       </div>
     `;
     contentEl.style.display = 'block';

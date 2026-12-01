@@ -4,8 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Issue Triage Dashboard — Hermes Agent Contribution Candidates</title>
-  <script type="module" crossorigin src="./assets/index-gT4ogplH.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-DfQ-9Jqd.css">
+  <script type="module" crossorigin src="./assets/index-K-XnuetM.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-BiOFn7iQ.css">
 </head>
 <body>
   <header>
@@ -40,8 +40,16 @@
       </select>
     </div>
 
+    <div id="loading" class="loading">Loading issues…</div>
+
     <div id="grid" class="grid view-grid"></div>
     <div id="no-results" class="no-results" style="display:none">No issues match your filters.</div>
+
+    <div id="pagination" class="pagination" style="display:none">
+      <button id="btn-prev" class="btn-page">&lt; Prev</button>
+      <span id="page-info" class="page-info"></span>
+      <button id="btn-next" class="btn-page">Next &gt;</button>
+    </div>
   </div>
 
   <!-- Issue detail modal -->
