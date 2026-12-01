@@ -33,7 +33,30 @@ Format per entry:
 
 ---
 
-## 2026-12-01 — Fix compliance score showing 0 in expanded PR view (done)
+## 2026-12-01 — Compliance score now shows in expanded PR detail (done)
+
+**Decision:** Pass `comp` (compliance score/factors from IssuePRLink) through to `togglePRDetail()` so the expanded PR detail modal shows the actual compliance score in the ranking breakdown badge instead of "—".
+
+**Inputs:** `src/components/PRCard.ts` (togglePRDetail signature + ranking badge), `npm run build`, `npm run test`.
+
+**Outputs:**
+- `src/components/PRCard.ts:24` — `createPRCard` passes `comp` to `togglePRDetail`
+- `src/components/PRCard.ts:78` — `togglePRDetail` accepts `comp: { score: number; factors: string[] }` parameter
+- `src/components/PRCard.ts:124` — expanded ranking badge uses `progressColor(comp.score)` with real score/factors
+- Collapsed PR cards already showed correct scores; expanded view now matches
+- Commit `ea773e4` on `main`, pushed to `origin/main`
+
+**Reasoning:** All 530 IssuePRLink entries have compliance data (scores 45-87). Collapsed PR cards displayed correctly, but the expanded PR detail modal always showed "—" because `togglePRDetail` didn't receive the compliance data. Now it passes `comp` from the link through to the expanded view.
+
+**Verification:** `npm run test` — 60/60 pass; `npm run build` — succeeds.
+
+**Deployment status:** Pushed to `origin/main`; GitHub Actions CI/CD pipeline will rebuild and redeploy.
+
+**Status:** done
+
+**Distill:** no
+
+---
 
 **Decision:** Fix `togglePRDetail()` in `src/components/PRCard.ts` — the expanded PR detail view always showed compliance score 0 because `PRDetail` interface has no `compliance` field (it's on `IssuePRLink`, not `PRDetail`). Changed expanded view to show "—" instead of 0 when compliance data isn't available.
 
