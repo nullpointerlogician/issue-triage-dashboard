@@ -33,7 +33,28 @@ Format per entry:
 
 ---
 
-## 2026-12-01 — Card background score gradient + list view PR dropdown fix (done)
+## 2026-12-01 — PR sub-card score background tint (done)
+
+**Decision:** Apply progress score gradient tint to PR sub-card backgrounds (inside issue cards), not issue card backgrounds. PR sub-cards now have a subtle tint based on compliance score: red (0) → yellow (50) → green (100).
+
+**Inputs:** `src/components/PRCard.ts` (progressHue + pr-item background tint), `src/main.ts` (removed unused progressHue/progressColor), `npm run build`, `npm run test`.
+
+**Outputs:**
+- `src/components/PRCard.ts` — `progressHue(score)` added; `progressColor()` refactored to use it; PR item card gets `backgroundColor: hsla(hue, 35%, 96%)` based on compliance score
+- `src/main.ts` — removed unused `progressHue()` and `progressColor()` functions (PRCard.ts has its own copies)
+- Commit `9bdc3ac` on `main`, pushed to `origin/main`
+
+**Reasoning:** The proximity score tint belongs on PR sub-cards (each PR's compliance/readiness), not on issue cards. Issue cards stay white/clean; PR sub-cards get a subtle score-based background tint so contributors can instantly see which linked PRs are closest to being merged.
+
+**Verification:** `npm run test` — 60/60 pass; `npm run build` — succeeds; CSS asset 11.22 kB.
+
+**Deployment status:** Pushed to `origin/main`; GitHub Actions CI/CD pipeline will rebuild and redeploy.
+
+**Status:** done
+
+**Distill:** no
+
+---
 
 **Decision:** Apply progress score gradient to card background (subtle tint), not score numbers. Fix list view where PR card chevrons were pushed off-screen by overly broad CSS selector.
 
