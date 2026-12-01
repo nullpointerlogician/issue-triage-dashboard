@@ -308,8 +308,6 @@ async function togglePrDetail(el: HTMLElement, prNumber: number): Promise<void> 
 async function openModal(issue: Issue, prs: IssuePRLink[], t: { verdict: string; estimated_hours: number | null; confidence: string | null } | null, prox: { score: number; text: string; factors: string[] }): Promise<void> {
   const body = document.getElementById('modal-body')!;
   const modal = document.getElementById('modal')!;
-  const title = document.getElementById('modal-title')!;
-  title.textContent = `Issue #${issue.number}: ${escapeHtml(issue.title)}`;
   body.innerHTML = `
     <h2 id="modal-title">Issue #${issue.number}: ${escapeHtml(issue.title)}</h2>
     <div style="font-size:var(--font-size-sm);color:var(--color-text-secondary);margin-bottom:16px;display:flex;flex-wrap:wrap;gap:12px">
@@ -343,7 +341,7 @@ async function openModal(issue: Issue, prs: IssuePRLink[], t: { verdict: string;
     ${t && t.prerequisites.length ? `<div><strong>Prerequisites:</strong> <ul>${t.prerequisites.map(p => `<li>${escapeHtml(p)}</li>`).join('')}</ul></div>` : ''}
   `;
   modal.classList.add('open');
-  setTimeout(() => title.focus(), 100);
+  setTimeout(() => { const t = body.querySelector('#modal-title'); if (t instanceof HTMLElement) t.focus(); }, 100);
 }
 
 function closeModal(): void {
