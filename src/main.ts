@@ -59,7 +59,7 @@ function mergeScoreClass(score: number): string {
 function proximity(issue: Issue): { score: number; text: string; factors: string[] } {
   const mp = issue.merge_proximity || { score: 0, factors: [] };
   const t = triageByIssue.get(issue.number);
-  if (t && t.verdict === 'not-available') return { level: 'none', text: 'Taken — existing PR', score: mp.score, factors: mp.factors };
+  if (t && t.verdict === 'not-available') return { level: 'none', text: 'Taken — existing PR', score: mp.score, factors: mp.factors || [] };
   if (mp.score >= 60) return { level: 'high', text: 'Close to merge', score: mp.score, factors: mp.factors };
   if (mp.score >= 30) return { level: 'medium', text: 'Some progress', score: mp.score, factors: mp.factors };
   if (mp.score > 0) return { level: 'low', text: 'Early stage', score: mp.score, factors: mp.factors };
@@ -271,6 +271,7 @@ async function togglePrDetail(el: HTMLElement, prNumber: number): Promise<void> 
     const approvedCount = reviewsList.filter(r => r.author && r.author.login && String(r.state || '').toUpperCase() === 'APPROVED').length;
     const commentedCount = reviewsList.filter(r => r.author && r.author.login && String(r.state || '').toUpperCase() === 'COMMENTED').length;
     const changesReqCount = reviewsList.filter(r => r.author && r.author.login && String(r.state || '').toUpperCase() === 'REQUEST_CHANGES').length;
+    const comp = prDetail.compliance || { score: 0, factors: [] };
 
     contentEl.innerHTML = `
       <h3>PR #${prDetail.number} details</h3>
