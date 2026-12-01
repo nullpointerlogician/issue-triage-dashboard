@@ -46,7 +46,7 @@ export function createPRCard(pr: IssuePRLink, onExpand: (prDetail: PRDetail | nu
     <a href="${escapeHtml(pr.pr_html_url)}" target="_blank" class="pr-number" rel="noopener noreferrer">#${pr.pr_number}</a>
     <span class="pr-title">${escapeHtml(pr.pr_title)}</span>
     <span class="pr-state ${state}" aria-label="PR state: ${state}">${state}</span>
-    <span class="pr-compliance ${mergeScoreClass(comp.score)}" aria-label="Compliance score ${comp.score}">${comp.score}</span>
+    <span class="pr-compliance" style="background:${progressColor(comp.score)};color:white" aria-label="Compliance score ${comp.score}">${comp.score}</span>
     ${reviewCount > 0 ? `<span class="pr-meta-badge" aria-label="${reviewCount} reviews" title="${reviewCount} review(s)">R${reviewCount}</span>` : ''}
     ${comments > 0 ? `<span class="pr-meta-badge" aria-label="${comments} comments" title="${comments} comment(s)">C${comments}</span>` : ''}
   `;
@@ -121,7 +121,7 @@ async function togglePRDetail(card: HTMLElement, details: HTMLElement, prNumber:
       ${prDetail.body ? `<div class="body-section"><div class="body-title">Description</div><div class="issue-body">${renderMarkdown(prDetail.body)}</div></div>` : ''}
       <div class="ranking-section">
         <div class="ranking-title">Ranking breakdown</div>
-        <div class="ranking-item"><span class="ranking-name">Compliance score</span><span class="ranking-badge" style="background:#eaecef;color:#24292e">${comp.score}</span><span class="ranking-value">${comp.factors.join(', ') || '—'}</span></div>
+        <div class="ranking-item"><span class="ranking-name">Compliance score</span><span class="ranking-badge" style="background:${progressColor(comp.score)};color:white">${comp.score}</span><span class="ranking-value">${comp.factors.join(', ') || '—'}</span></div>
       </div>
     `;
     contentEl.style.display = 'block';
@@ -141,6 +141,12 @@ function mergeScoreClass(score: number): string {
   if (score >= 30) return 'medium';
   if (score > 0) return 'low';
   return 'none';
+}
+
+function progressColor(score: number): string {
+  // Interpolate from red (score 0) through yellow (score 50) to green (score 100)
+  const hue = Math.round(120 * (score / 100));
+  return `hsl(${hue}, 70%, 45%)`;
 }
 
 function escapeHtml(s: string): string {

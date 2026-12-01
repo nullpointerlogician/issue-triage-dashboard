@@ -27,7 +27,7 @@ export function createIssueCard(issue: Issue, rank: number, onClick: (issue: Iss
         <span class="rank-badge">#${rank}</span>
         <a href="${escapeHtml(issue.html_url)}" target="_blank" class="card-number" id="issue-title-${issue.number}" rel="noopener noreferrer">#${issue.number}</a>
         <span class="verdict-badge">${issue.state}</span>
-        <span class="merge-score ${mergeScoreClass(prox.score)}" aria-label="Score ${prox.score}">${prox.score}</span>
+        <span class="merge-score" style="background:${progressColor(prox.score)};color:white" aria-label="Score ${prox.score}">${prox.score}</span>
       </div>
       <button class="chevron" aria-expanded="false" style="background:none;border:none;font-size:var(--font-size-sm);color:var(--color-text-tertiary);cursor:pointer;padding:4px">▶</button>
     </div>
@@ -66,4 +66,10 @@ function mergeScoreClass(score: number): string {
 
 function slugify(s: string): string {
   return s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+}
+
+function progressColor(score: number): string {
+  // Interpolate from red (score 0) through yellow (score 50) to green (score 100)
+  const hue = Math.round(120 * (score / 100));
+  return `hsl(${hue}, 70%, 45%)`;
 }
