@@ -40,6 +40,7 @@ export function createPRCard(pr: IssuePRLink, onExpand: (prDetail: PRDetail | nu
   );
   card.setAttribute('data-pr-number', String(pr.pr_number));
   card.style.cursor = 'pointer';
+  card.style.backgroundColor = `hsla(${progressHue(comp.score)}, 35%, 96%)`;
 
   card.innerHTML = `
     <button class="chevron" aria-expanded="false" style="background:none;border:none;font-size:var(--font-size-sm);color:var(--color-text-tertiary);cursor:pointer;padding:4px">▶</button>
@@ -143,10 +144,13 @@ function mergeScoreClass(score: number): string {
   return 'none';
 }
 
+function progressHue(score: number): number {
+  // Interpolate from red (hue 0) through yellow (hue 60) to green (hue 120)
+  return Math.round(120 * (score / 100));
+}
+
 function progressColor(score: number): string {
-  // Interpolate from red (score 0) through yellow (score 50) to green (score 100)
-  const hue = Math.round(120 * (score / 100));
-  return `hsl(${hue}, 70%, 45%)`;
+  return `hsl(${progressHue(score)}, 70%, 45%)`;
 }
 
 function escapeHtml(s: string): string {
