@@ -33,7 +33,27 @@ Format per entry:
 
 ---
 
-## 2026-12-01 — Fix modal crash when opening issue details (done)
+## 2026-12-01 — Fix PR cards not expanding (done)
+
+**Decision:** Fix `createPRCard()` click listener in `src/components/PRCard.ts` — it returned early on `BUTTON` tag, but the chevron IS a button, so clicking it did nothing. Also no `stopPropagation()`, so clicks bubbled up to the issue card's `onclick` which opened the modal instead of toggling the PR detail.
+
+**Inputs:** `src/components/PRCard.ts` (click listener), `npm run build`, `npm run test`.
+
+**Outputs:**
+- `src/components/PRCard.ts:64-66` — added `e.stopPropagation()`, changed guard to only return early on `A` tags (not `BUTTON`), so chevron toggles PR details and clicks don't bubble to the parent issue card
+- Commit `9c65b7f` on `main`, pushed to `origin/main`
+
+**Reasoning:** Two bugs prevented PR expansion: (1) the chevron button was excluded by the `BUTTON` tag check, and (2) event bubbling caused the issue card's modal-open handler to fire instead of the PR detail toggle. `stopPropagation()` keeps PR card clicks contained; allowing `BUTTON` clicks lets the chevron work.
+
+**Verification:** `npm run test` — 60/60 pass; `npm run build` — succeeds.
+
+**Deployment status:** Pushed to `origin/main`; GitHub Actions CI/CD pipeline will rebuild and redeploy.
+
+**Status:** done
+
+**Distill:** no
+
+---
 
 **Decision:** Remove the premature `document.getElementById('modal-title')!` lookup + `textContent` assignment in `openModal()`. The `#modal-title` element doesn't exist yet at that point — it's created inside `body.innerHTML` on the next line. Setting `textContent` on the null result threw `TypeError: Cannot set properties of null (setting 'textContent')` when clicking any issue card to open the modal.
 
